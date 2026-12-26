@@ -22,7 +22,8 @@ Open `index.html` in a browser. There is nothing to install or build, but the fi
 ## Rules
 
 - Food and water run down all the time, and faster while you run. At zero you lose health.
-- Trees give wood, rocks give stone, bushes give berries that grow back, palms also give coconuts, and the pond gives fresh water.
+- Start by picking up branches and small stones from the ground. They come back after a day.
+- Trees and big rocks need an axe, which costs 3 wood and 3 stone. Trees give wood, rocks give stone, bushes give berries that grow back, palms also give coconuts, and the pond gives fresh water.
 - Nights are cold and wolves come out, one more each night. A burning campfire keeps you warm and keeps wolves away.
 - Cook raw meat at a fire before you eat it.
 - With a fire burning next to a shelter, you can sleep until sunrise.

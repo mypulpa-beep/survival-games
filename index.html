@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Driftwood Island</title>
-<meta name="claude:search" content="A simple first-person 3D survival game played in the browser. You wash up on a low-poly island, chop trees, mine rocks, pick berries, hunt rabbits, craft an axe and spear, open a build mode with a plan book and hammer to put up campfires, shelters and log houses, and hold off wolves for five nights until a rescue boat arrives. Works with mouse and keyboard or touch. Also called: castaway game, island survival, crafting game.">
+<meta name="claude:search" content="A simple first-person 3D survival game played in the browser. You wash up on a low-poly island, gather branches and stones from the ground to craft an axe, then chop trees and mine rocks, pick berries, hunt rabbits, craft a spear, open a build mode with a plan book and hammer to put up campfires, shelters and log houses, and hold off wolves for five nights until a rescue boat arrives. Works with mouse and keyboard or touch. Also called: castaway game, island survival, crafting game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -418,6 +418,11 @@ const GEO = {
   ]),
   rock: build([[lump(1, 1, 0.45, 11), '#9aa3a8', [0, 0.35, 0], [0, 0, 0], [1, 0.8, 0.9]], [lump(0.5, 1, 0.4, 4), '#b3babc', [0.75, 0.2, 0.45]]]),
   bush: build([[lump(0.75, 1, 0.3, 6), '#3f8c46', [0, 0.45, 0], [0, 0, 0], [1, 0.8, 1]], [lump(0.5, 1, 0.3, 9), '#57a34d', [0.5, 0.35, 0.3]]]),
+  branch: build([
+    [tube(0.045, 0.07, 1.15, 5), '#9a6a3f', [0, 0.07, 0], [0, 0, Math.PI / 2]], [tube(0.025, 0.04, 0.5, 5), '#b07d4d', [0.22, 0.1, 0.17], [Math.PI / 2, 0, -0.7]],
+    [tube(0.02, 0.035, 0.4, 5), '#8a5c35', [-0.15, 0.12, -0.14], [Math.PI / 2, 0, 0.6]], [new THREE.OctahedronGeometry(0.12), '#7dbb4e', [0.42, 0.13, 0.36], [0, 0.4, 0], [1, 0.3, 0.6]],
+  ]),
+  pebble: build([[lump(0.2, 1, 0.3, 21), '#c3cacc', [0, 0.1, 0], [0, 0, 0], [1.2, 0.75, 1]], [lump(0.13, 1, 0.3, 8), '#a9b4bb', [0.27, 0.06, 0.12]], [lump(0.1, 1, 0.3, 5), '#dde3e4', [0.02, 0.05, 0.28]]]),
   berries: build(Array.from({ length: 14 }, (_, i) => {
     const a = i * 2.4, u = 0.2 + (i % 5) * 0.16;
     return [new THREE.OctahedronGeometry(0.1), i % 3 ? '#e8385c' : '#ff6b86', [Math.cos(a) * 0.76 * Math.sqrt(1 - u * u * 0.7), 0.42 + u * 0.62, Math.sin(a) * 0.76 * Math.sqrt(1 - u * u * 0.7)]];
@@ -427,8 +432,10 @@ const KIND = {
   pine: { hp: 4, r: 0.45, verb: 'Chop tree', size: [0.85, 1.5] }, oak: { hp: 4, r: 0.45, verb: 'Chop tree', size: [0.85, 1.35] },
   palm: { hp: 4, r: 0.4, verb: 'Chop palm', size: [0.9, 1.3] }, rock: { hp: 4, r: 0.95, verb: 'Mine rock', size: [0.7, 1.25] },
   bush: { hp: 1, r: 0.55, verb: 'Pick berries', size: [0.85, 1.2] },
+  branch: { hp: 1, r: 0.3, verb: 'Pick up branch', size: [0.9, 1.25] }, pebble: { hp: 1, r: 0.3, verb: 'Pick up stone', size: [0.9, 1.3] },
 };
 const isTree = t => t.kind === 'pine' || t.kind === 'oak' || t.kind === 'palm';
+const isLoose = t => t.kind === 'branch' || t.kind === 'pebble';   // lies on the ground, gathered by hand
 
 const START = { x: 0, z: 0 };
 for (let z = 110; z > 0; z -= 0.5) if (groundAt(START.x, z) > 1.1) { START.z = z; break; }
@@ -437,7 +444,7 @@ const things = [];
 {
   const rnd = seeded(77);
   const scatter = (count, pick) => {
-    for (let tries = 0, n = 0; n < count && tries < count * 40; tries++) {
+    for (let tries = 0, n = 0; n < count && tries < count * 400; tries++) {
       const x = (rnd() - 0.5) * 200, z = (rnd() - 0.5) * 200, y = groundAt(x, z), kind = pick(x, z, y);
       if (!kind || inPond(x, z, 1.5) || Math.hypot(x - START.x, z - START.z) < 4) continue;
       if (things.some(t => Math.hypot(t.x - x, t.z - z) < 2.4)) continue;
@@ -450,6 +457,10 @@ const things = [];
   scatter(230, (x, z, y) => y > 2 && y < 14 && noise(x / 18 + 40, z / 18) > 0.42 && (y > 6.5 || rnd() < 0.35 ? 'pine' : 'oak'));
   scatter(85, (x, z, y) => y > 0.8 && 'rock');
   scatter(46, (x, z, y) => y > 1.7 && y < 9 && 'bush');
+  // Saves refer to things by their place in this list, so anything new goes at the end.
+  const byStart = (x, z, y) => y > 0.7 && Math.hypot(x - START.x, z - START.z) < 17;
+  scatter(6, (x, z, y) => byStart(x, z, y) && 'branch'); scatter(6, (x, z, y) => byStart(x, z, y) && 'pebble');
+  scatter(100, (x, z, y) => y > 0.8 && y < 13 && 'branch'); scatter(90, (x, z, y) => y > 0.8 && 'pebble');
 }
 const banks = {}, tufts = [];
 for (const kind of [...Object.keys(KIND), 'berries']) {
@@ -464,8 +475,12 @@ function place(t) {
   const tip = t.fall ? t.fall * t.fall * 1.5 : 0;
   Q.setFromAxisAngle(V.set(Math.cos(t.away || 0), 0, -Math.sin(t.away || 0)), tip + wob);
   Q.multiply(new THREE.Quaternion().setFromAxisAngle(V.set(0, 1, 0), t.turn));
+  if (isLoose(t)) {          // lie flat on the slope
+    const e = 0.5, up = new THREE.Vector3(groundAt(t.x - e, t.z) - groundAt(t.x + e, t.z), 2 * e, groundAt(t.x, t.z - e) - groundAt(t.x, t.z + e)).normalize();
+    Q.premultiply(new THREE.Quaternion().setFromUnitVectors(V.set(0, 1, 0), up));
+  }
   const hidden = t.gone && !t.fall && t.kind !== 'bush';
-  M.compose(V.set(t.x, t.y - 0.05, t.z), Q, S.setScalar(hidden ? 0 : t.size));
+  M.compose(V.set(t.x, t.y - (isLoose(t) ? 0.01 : 0.05), t.z), Q, S.setScalar(hidden ? 0 : t.size));
   banks[t.kind].setMatrixAt(t.slot, M); banks[t.kind].instanceMatrix.needsUpdate = true;
   if (t.kind === 'bush') {
     if (t.gone) M.compose(V, Q, S.setScalar(0));
@@ -863,7 +878,7 @@ function findSpot() {
     }
     return { plan, old: best, why: best ? '' : 'Look at something you built' };
   }
-  const bulky = things.filter(t => !t.gone || t.kind === 'bush');
+  const bulky = things.filter(t => !isLoose(t) && (!t.gone || t.kind === 'bush'));
   const money = canPay(plan.cost) ? '' : `Needs ${lacking(plan.cost)}`;
   if (plan.on === 'free') {
     const size = plan.id === 'fire' ? 0.8 : 1.5, out = plan.id === 'fire' ? Math.min(far, 2.6) : 3.4, x = me.x + fx * out, z = me.z + fz * out;
@@ -946,12 +961,13 @@ function findTarget() {
   };
   for (const a of [...wolves, ...rabbits]) if (!a.dead && Math.hypot(a.x - me.x, a.z - me.z) < 5 && clearLine(me, a)) test(a, reach);
   for (const p of pieces) if (p.kind === 'door') test(p, 1.9);
-  for (const t of things) if (!t.gone) test(t, 1.9);
+  for (const t of things) if (!t.gone && !(isLoose(t) && spots.has(`f${cell(t.x)},${cell(t.z)}`))) test(t, 1.9);
   for (const f of fires) test(f, 2.2);
   for (const s of shelters) test(s, 2.6);
   if (!best && inPond(me.x, me.z, 2) && ((POND.x - me.x) * fx + (POND.z - me.z) * fz > 0 || inPond(me.x, me.z))) best = { kind: 'water' };
   return best;
 }
+const needsAxe = t => !g.axe && (isTree(t) || t.kind === 'rock');
 function verb(t) {
   if (!t) return '';
   if (t.kind === 'wolf') return 'Hit wolf';
@@ -960,6 +976,7 @@ function verb(t) {
   if (t.kind === 'door') return t.open ? 'Close door' : 'Open door';
   if (t.kind === 'fire') return g.bag.raw ? 'Cook meat' : t.fuel > 0 ? `Add wood (${Math.ceil(t.fuel)}s left)` : 'Relight with 1 wood';
   if (t.kind === 'shelter') return !isNight() ? 'Shelter: sleep here at night' : nearFire(t.x, t.z, 9) ? 'Sleep until sunrise' : 'Needs a burning fire nearby';
+  if (needsAxe(t)) return 'You need an axe';
   return KIND[t.kind].verb;
 }
 function act() {
@@ -972,12 +989,15 @@ function act() {
   const tx = t.x, tz = t.z, ty = t.kind === 'water' ? 0 : groundAt(tx, tz);
   // Chips fly from the side of the object that faces the player.
   const near = t.r ? t.r / (Math.hypot(me.x - tx, me.z - tz) || 1) : 0, hx = tx + (me.x - tx) * near, hz = tz + (me.z - tz) * near;
-  if (isTree(t)) {
-    t.hp -= g.axe ? 2 : 1; t.shake = 0.3; t.away = Math.atan2(tx - me.x, tz - me.z);
+  if (needsAxe(t)) { toast('Craft an axe first: 3 branches and 3 stones'); sound.no(); }
+  else if (isLoose(t)) {
+    t.gone = true; t.back = g.time + DAY; gain(t.kind === 'branch' ? 'wood' : 'stone', 1); sound.pick();
+  } else if (isTree(t)) {
+    t.hp -= 2; t.shake = 0.3; t.away = Math.atan2(tx - me.x, tz - me.z);
     gain('wood', 1); sound.chop(); burst(hx, ty + 1.1, hz, '#d9a066');
     if (t.hp <= 0) { t.gone = true; t.fall = 0.01; t.back = 1e9; gain('wood', 2); if (t.kind === 'palm') gain('coconut', 2); sound.fall(); }
   } else if (t.kind === 'rock') {
-    t.hp--; t.shake = 0.2; gain('stone', g.axe ? 2 : 1); sound.mine(); burst(hx, ty + 0.7, hz, '#c3cacc');
+    t.hp--; t.shake = 0.2; gain('stone', 2); sound.mine(); burst(hx, ty + 0.7, hz, '#c3cacc');
     if (t.hp <= 0) { t.gone = true; t.back = 1e9; burst(tx, ty + 0.5, tz, '#9aa3a8', 16); }
   } else if (t.kind === 'bush') {
     t.gone = true; t.back = g.time + 140; t.shake = 0.3; gain('berry', 3); sound.pick();
@@ -1002,7 +1022,7 @@ function act() {
 
 function pushOut(o, r) {
   for (const list of [things, fires, shelters]) for (const t of list) {
-    if (t.gone && t.kind !== 'bush') continue;
+    if ((t.gone && t.kind !== 'bush') || isLoose(t)) continue;
     const dx = o.x - t.x, dz = o.z - t.z, min = t.r + r;
     if (Math.abs(dx) > min || Math.abs(dz) > min) continue;
     const d = Math.hypot(dx, dz);
@@ -1104,7 +1124,7 @@ function step(dt) {
       t.shake = Math.max(0, t.shake - dt);
       if (t.fall) { t.fall += dt * 1.1; if (t.fall >= 1) { t.fall = 0; burst(t.x, t.y + 0.4, t.z, '#6fae48', 12); } }
       place(t);
-    } else if (t.gone && t.kind === 'bush' && g.time > t.back) { t.gone = false; place(t); }
+    } else if (t.gone && g.time > t.back) { t.gone = false; place(t); }
   }
   for (const f of fires) f.fuel = Math.max(0, f.fuel - dt);
 
@@ -1150,7 +1170,7 @@ function hint() {
   if (g.hunger < 30) return nextFood() ? `Hungry: ${touch ? 'tap Eat' : 'press F to eat'}` : 'Hungry: pick red berries, hunt rabbits or chop palms for coconuts';
   if (n && fires.length && fire && shelters.length) return `Face the shelter and ${hit} to sleep`;
   if (n) return fire ? 'Stay by the fire. Wolves will not come close to it' : `Build a campfire now: ${plans}`;
-  if (!g.axe) return b.wood < 3 ? `Face a tree and ${hit} to gather wood` : b.stone < 3 ? `Face a grey rock and ${hit} to gather stone` : `Craft the axe: ${touch ? 'tap it below' : 'press 1'}`;
+  if (!g.axe) return b.wood < 3 ? `Look for branches on the ground and ${hit} to pick them up` : b.stone < 3 ? `Now pick up small stones from the ground: face one and ${hit}` : `Craft the axe: ${touch ? 'tap it below' : 'press 1'}`;
   if (phase() > 0.45 && !fire) return canPay(planOf('fire').cost) ? `Night is close. Build a campfire: ${plans}` : 'Night is close. Gather 5 wood and 3 stone for a campfire';
   if (b.raw) return 'Cook raw meat at a campfire before you eat it';
   if (!g.spear) return 'Craft a spear next. Wolves are hard to fight without one';
