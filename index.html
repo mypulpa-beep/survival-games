@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Driftwood Island</title>
+<meta name="claude:search" content="A simple first-person 3D survival game played in the browser. You wash up on a low-poly island, chop trees, mine rocks, pick berries, hunt rabbits, craft an axe, spear, campfire and shelter, and hold off wolves for five nights until a rescue boat arrives. Works with mouse and keyboard or touch. Also called: castaway game, island survival, crafting game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff8ea;--deep:#0d3b46;--glass:#0d3b46d9;--coral:#ff6f4e;--sun:#ffd166;--display:"Lilita One","Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg{display:block}
+[hidden]{display:none!important}
+
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#stats{position:absolute;left:14px;top:14px;display:grid;gap:7px;width:min(210px,calc(50vw - 82px))}
+.stat{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:center}
+.stat svg{width:22px;height:22px}
+.track{height:13px;border-radius:7px;background:var(--glass);overflow:hidden}
+.track i{display:block;height:100%;width:100%;border-radius:7px;transform-origin:left}
+.low .track{animation:pulse .7s infinite alternate}
+@keyframes pulse{to{background:#a3231c}}
+#clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:116px;text-align:center;text-shadow:0 1px 4px #0009}
+#clock svg{width:100%}
+#clock b{display:block;margin-top:-26px;font:400 20px/1.1 var(--display)}
+#clock span{font-size:13px}
+#tools{position:absolute;right:14px;top:14px;display:flex;gap:8px}
+#tools button{width:44px;height:44px;border-radius:50%;background:var(--glass);display:grid;place-items:center}
+#tools svg{width:22px;height:22px}
+#hint{position:absolute;top:108px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(440px,90vw);padding:7px 16px;border-radius:18px;background:var(--glass);text-align:center;font-size:15px}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006}
+#cross.on{background:var(--sun);transform:scale(1.6)}
+#prompt{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);font:400 19px var(--display);text-shadow:0 2px 5px #000b;white-space:nowrap}
+#toasts{position:absolute;left:50%;top:calc(50% - 116px);transform:translateX(-50%);height:90px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font:400 18px/1.35 var(--display);text-shadow:0 2px 5px #000b;width:90vw;overflow:hidden}
+#toasts div{animation:rise 2.2s forwards}
+@keyframes rise{70%{opacity:1}to{opacity:0}}
+#bottom{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(540px,calc(100vw - 16px))}
+#bag{display:flex;justify-content:center;gap:14px;margin-bottom:8px;text-shadow:0 1px 4px #000b;font-weight:800}
+#bag span{display:flex;align-items:center;gap:4px}
+#bag svg{width:24px;height:24px}
+#bag .none{opacity:.45}
+#slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#slots button{position:relative;padding:8px 2px 6px;border-radius:14px;background:var(--glass);display:grid;justify-items:center;gap:1px;font-size:14px;line-height:1.25}
+#slots button>svg{width:32px;height:32px}
+#slots small{font-size:13px;display:flex;gap:3px;align-items:center;min-height:17px}
+#slots small svg{width:14px;height:14px}
+#slots kbd{position:absolute;left:8px;top:5px;font:800 13px Nunito,sans-serif;opacity:.75}
+#slots .ready{background:var(--coral);color:#2b0d05}
+#slots .wait>*{opacity:.62}
+#touch{position:absolute;right:16px;bottom:138px;display:none;align-items:end;gap:12px}
+.touch #touch{display:flex}.touch kbd{display:none}
+#touch button{border-radius:50%;width:62px;height:62px;background:var(--glass);font:400 16px var(--display);touch-action:none}
+#touch #act{width:92px;height:92px;background:var(--coral);color:#2b0d05;font-size:21px}
+#stick{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;border:3px solid #fff9;background:#0d3b4666}
+#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffc}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(#0000 35%,#c4201b)}
+#cold{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(#0000 45%,#9fd4ffaa)}
+#sleep{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;background:#040a1a;display:grid;place-items:center;font:400 34px var(--display)}
+
+#menu{position:fixed;inset:0;display:flex;align-items:flex-end;overflow:auto;background:linear-gradient(75deg,#0d3b46e8,#0d3b4688 45%,#0d3b4600 75%)}
+#menu>div{margin:auto 0 0;padding:clamp(20px,5vw,64px);max-width:620px}
+#menu h1{margin:0;font:400 clamp(46px,9vw,92px)/.95 var(--display);text-shadow:0 5px 0 #0d3b46}
+#menu p{margin:16px 0 0;font-size:17px;max-width:46ch}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:18px 0 0;font-size:15px}
+#keys dt{font-weight:800;color:var(--sun)}#keys dd{margin:0}
+#menu nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+#menu nav button{min-height:54px;padding:10px 28px;border-radius:27px;font:400 21px var(--display);background:var(--ink);color:var(--deep)}
+#menu nav .main{background:var(--coral);color:#2b0d05}
+#menu nav button:disabled{opacity:.6;cursor:default}
+@media(max-height:560px){
+  #hint{top:92px;font-size:14px;padding:4px 14px}
+  #menu h1{font-size:46px}#menu p{margin-top:8px}#menu nav,#keys{margin-top:12px}
+  #slots button{padding:4px 2px}#slots button>svg{width:24px;height:24px}
+  .touch #bottom{width:min(400px,calc(100vw - 396px))}#touch{bottom:16px}
+}
+@media(max-aspect-ratio:1/1){#menu{background:linear-gradient(0deg,#0d3b46f2 35%,#0d3b4699 60%,#0d3b4600 85%)}}
+@media(prefers-reduced-motion:reduce){.low .track{animation:none;background:#a3231c}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wood" viewBox="0 0 24 24"><path d="M5 7h13v10H5z" fill="#a4683a"/><path d="M8 10h9M9 14h7" stroke="#7b4a26" stroke-width="1.5"/><ellipse cx="5" cy="12" rx="3" ry="5" fill="#ecc68f"/><ellipse cx="5" cy="12" rx="1.3" ry="2.4" fill="none" stroke="#a4683a"/></symbol>
+  <symbol id="i-stone" viewBox="0 0 24 24"><path d="M3 17 6 8l7-4 7 6 1 8-9 3z" fill="#a9b4bb"/><path d="m6 8 7-4 7 6-8 3z" fill="#d8e0e3"/><path d="m12 13 8-3 1 8-9 3z" fill="#7f8c94"/></symbol>
+  <symbol id="i-berry" viewBox="0 0 24 24"><path d="M12 9c0-4 3-6 7-6-1 4-3 6-7 6z" fill="#6fbf4b"/><circle cx="8" cy="12" r="5" fill="#e8385c"/><circle cx="16" cy="13" r="5" fill="#c92549"/><circle cx="12" cy="18" r="4.5" fill="#f2597a"/></symbol>
+  <symbol id="i-coconut" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#7a4a2a"/><ellipse cx="12" cy="10" rx="7.5" ry="5.5" fill="#fffaf0"/><ellipse cx="12" cy="10.5" rx="5" ry="3.2" fill="#cfeef0"/></symbol>
+  <symbol id="i-raw" viewBox="0 0 24 24"><path d="m15 15 5 5" stroke="#fff1dc" stroke-width="4" stroke-linecap="round"/><ellipse cx="10" cy="10" rx="8" ry="7" transform="rotate(40 10 10)" fill="#f08a8a"/><circle cx="8.500" cy="8.500" r="2.500" fill="#ffc9c4"/></symbol>
+  <symbol id="i-cooked" viewBox="0 0 24 24"><path d="m15 15 5 5" stroke="#fff1dc" stroke-width="4" stroke-linecap="round"/><ellipse cx="10" cy="10" rx="8" ry="7" transform="rotate(40 10 10)" fill="#b5622a"/><path d="M6 9c1-2 3-3 5-3" stroke="#eba766" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 3-2 7-10 13z" fill="#ff5a5a"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13z" fill="#52c3f0"/></symbol>
+  <symbol id="i-axe" viewBox="0 0 24 24"><path d="M7 22 16 4" stroke="#b9763f" stroke-width="3" stroke-linecap="round"/><path d="m12 3 8 1 2 8-10-3z" fill="#d8e0e3" stroke="#6b7a83"/></symbol>
+  <symbol id="i-spear" viewBox="0 0 24 24"><path d="M3 21 17 7" stroke="#b9763f" stroke-width="2.600" stroke-linecap="round"/><path d="m22 2-2 8-6-6z" fill="#d8e0e3" stroke="#6b7a83"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 1c1 5 7 7 7 13a7 7 0 0 1-14 0c0-4 3-5 3-9 2 1 3 2 4-4z" fill="#ff9a3c"/><path d="M12 10c1 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#ffe27a"/><path d="m4 22 16-3M4 19l16 3" stroke="#7b4a26" stroke-width="2.500" stroke-linecap="round"/></symbol>
+  <symbol id="i-shelter" viewBox="0 0 24 24"><path d="M12 3 2 21h20z" fill="#7fae4c"/><path d="m12 9-5 12h10z" fill="#3b2a1a"/><path d="M12 3 2 21M12 3l10 18" stroke="#b9763f" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<canvas id="view" aria-label="3D view of the island"></canvas>
+<div id="cold"></div><div id="hurt"></div><div id="sleep">Sleeping…</div>
+
+<div id="hud" hidden>
+  <div id="stats">
+    <div class="stat" id="s-health" role="img" aria-label="Health"><svg><use href="#i-heart"/></svg><div class="track"><i style="background:#ff5a5a"></i></div></div>
+    <div class="stat" id="s-hunger" role="img" aria-label="Food"><svg><use href="#i-cooked"/></svg><div class="track"><i style="background:#ffab4a"></i></div></div>
+    <div class="stat" id="s-thirst" role="img" aria-label="Water"><svg><use href="#i-drop"/></svg><div class="track"><i style="background:#52c3f0"></i></div></div>
+  </div>
+  <div id="clock">
+    <svg viewBox="0 0 116 62" aria-hidden="true"><g fill="none" stroke-width="7"><path id="arcDay" stroke="#ffd166"/><path id="arcNight" stroke="#5a63c9"/></g><circle id="hand" r="7" fill="#fff" stroke="#0d3b46" stroke-width="3"/></svg>
+    <b id="dayName"></b><span id="nightsLeft"></span>
+  </div>
+  <div id="tools">
+    <button id="mute" aria-label="Sound on or off"><svg><use href="#i-sound"/></svg></button>
+    <button id="pause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <div id="hint"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="cross"></div><div id="prompt"></div>
+  <div id="stick" hidden><i></i></div>
+  <div id="touch"><button id="jump">Jump</button><button id="act">Act</button></div>
+  <div id="bottom"><div id="bag"></div><div id="slots"></div></div>
+</div>
+
+<div id="menu"><div>
+  <h1 id="title">Driftwood Island</h1>
+  <p id="blurb">Your boat is gone. A rescue ship reaches the island at sunrise after the fifth night. Gather, craft, keep a fire burning, and stay alive until then.</p>
+  <dl id="keys"></dl>
+  <nav><button id="go" class="main" disabled>Loading the island…</button><button id="fresh" hidden>New game</button></nav>
+</div></div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const VERSION = '0.185.1';
+
+// ---------------------------------------------------------------- loading
+let THREE, renderer;
+try {
+  THREE = await import(`https://cdn.jsdelivr.net/npm/three@${VERSION}/build/three.module.min.js`)
+    .catch(() => import(`https://unpkg.com/three@${VERSION}/build/three.module.min.js`));
+} catch (e) {
+  $('go').textContent = 'Could not load';
+  $('blurb').textContent = 'The 3D engine did not download. Check your internet connection and reload the page.';
+  throw e;
+}
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true });
+} catch (e) {
+  $('go').textContent = 'Cannot start';
+  $('blurb').textContent = 'This browser has 3D graphics (WebGL) turned off, so the game cannot run here. Try another browser.';
+  throw e;
+}
+
+// ---------------------------------------------------------------- tuning
+const DAY = 150;            // seconds in a full day
+const DUSK = 0.64;          // the part of the day when night begins
+const NIGHTS = 5;           // nights to survive
+const FIRE_SAFE = 7;        // wolves keep this far from a burning fire
+const RECIPES = [
+  { id: 'axe', name: 'Axe', cost: { wood: 3, stone: 3 } },
+  { id: 'spear', name: 'Spear', cost: { wood: 4, stone: 2 } },
+  { id: 'fire', name: 'Campfire', cost: { wood: 5, stone: 3 } },
+  { id: 'shelter', name: 'Shelter', cost: { wood: 12, stone: 4 } },
+];
+const FOODS = [             // eaten in this order
+  { id: 'cooked', name: 'cooked meat', hunger: 40, thirst: 0, health: 8 },
+  { id: 'coconut', name: 'a coconut', hunger: 14, thirst: 22, health: 0 },
+  { id: 'berry', name: 'berries', hunger: 9, thirst: 5, health: 0 },
+  { id: 'raw', name: 'raw meat', hunger: 14, thirst: 0, health: -6 },
+];
+const LABEL = { wood: 'wood', stone: 'stone', berry: 'berries', coconut: 'coconut', raw: 'raw meat', cooked: 'cooked meat' };
+
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let touch = matchMedia('(pointer:coarse)').matches;
+
+// ---------------------------------------------------------------- helpers
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function seeded(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(x, z) {
+  let n = Math.imul(x, 374761393) + Math.imul(z, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+function noise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), u = smooth(0, 1, x - xi), v = smooth(0, 1, z - zi);
+  return mix(mix(hash(xi, zi), hash(xi + 1, zi), u), mix(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v);
+}
+
+// ---------------------------------------------------------------- terrain
+const SIZE = 260, CELLS = 150, STEP = SIZE / CELLS;
+const POND = { x: 14, z: 12, r: 10, y: 3 };
+function shape(x, z) {
+  const r = Math.hypot(x, z) / 98 + (noise(x / 22 + 9, z / 22) - 0.5) * 0.28;
+  const land = 1 - smooth(0.6, 1, r);
+  const hills = noise(x / 26, z / 26) * 0.7 + noise(x / 11, z / 11) * 0.3;
+  const peak = 17 * Math.exp(-(((x + 26) / 20) ** 2) - ((z + 34) / 18) ** 2);
+  let h = -4 + land * 5.4 + land * land * (hills * 6 + peak);
+  const d = Math.hypot(x - POND.x, z - POND.z);
+  if (d < POND.r + 10) {
+    h = mix(Math.max(h, POND.y + 0.5), h, smooth(POND.r, POND.r + 10, d));
+    h = mix(POND.y - 1.7, h, smooth(POND.r - 6, POND.r, d));
+  }
+  return h;
+}
+const heights = new Float32Array((CELLS + 1) ** 2);
+for (let j = 0; j <= CELLS; j++) for (let i = 0; i <= CELLS; i++)
+  heights[j * (CELLS + 1) + i] = shape(i * STEP - SIZE / 2, j * STEP - SIZE / 2);
+// Height of the drawn surface, so that feet and roots sit exactly on it.
+function groundAt(x, z) {
+  const gx = clamp((x + SIZE / 2) / STEP, 0, CELLS - 0.001), gz = clamp((z + SIZE / 2) / STEP, 0, CELLS - 0.001);
+  const i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j, k = j * (CELLS + 1) + i;
+  const a = heights[k], d = heights[k + 1], b = heights[k + CELLS + 1], c = heights[k + CELLS + 2];
+  return fx + fz < 1 ? a + fx * (d - a) + fz * (b - a) : c + (1 - fx) * (b - c) + (1 - fz) * (d - c);
+}
+const inPond = (x, z, extra = 0) => Math.hypot(x - POND.x, z - POND.z) < POND.r + extra;
+
+// ---------------------------------------------------------------- scene
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, 1, 0.08, 900);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+renderer.shadowMap.enabled = true;
+scene.fog = new THREE.Fog(0xffffff, 40, 190);
+
+const sun = new THREE.DirectionalLight(0xffffff, 3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 160 });
+sun.shadow.normalBias = 0.12;
+const hemi = new THREE.HemisphereLight(0xffffff, 0x6b7a4a, 1.6);
+scene.add(sun, sun.target, hemi);
+
+const solid = new THREE.MeshLambertMaterial({ vertexColors: true });
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
+
+// Joins coloured primitives into one flat-shaded geometry.
+// part: [geometry, colour, position, rotation, scale]
+function build(parts) {
+  const pos = [], col = [];
+  for (const [geo, colour, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]] of parts) {
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    g.applyMatrix4(M.compose(V.set(...p), Q.setFromEuler(E.set(...r)), S.set(...s)));
+    const c = new THREE.Color(colour), a = g.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      pos.push(a.getX(i), a.getY(i), a.getZ(i));
+      col.push(c.r, c.g, c.b);
+    }
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  out.computeVertexNormals();
+  return out;
+}
+const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+const cone = (r, h, n = 7) => new THREE.ConeGeometry(r, h, n);
+const tube = (a, b, h, n = 6) => new THREE.CylinderGeometry(a, b, h, n);
+// A slightly lumpy ball. Corners that share a place move together, so there are no cracks.
+function lump(r, detail, wobble, seed) {
+  const g = new THREE.IcosahedronGeometry(r, detail), a = g.attributes.position;
+  for (let i = 0; i < a.count; i++) {
+    V.fromBufferAttribute(a, i);
+    const k = 1 + (hash(Math.round(V.x * 50) + seed, Math.round(V.y * 50) * 7 + Math.round(V.z * 50) * 131) - 0.5) * wobble;
+    a.setXYZ(i, V.x * k, V.y * k, V.z * k);
+  }
+  return g;
+}
+function mesh(geo, shadow = true, mat = solid) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = shadow; m.receiveShadow = shadow;
+  return m;
+}
+
+{ // ground
+  let g = new THREE.PlaneGeometry(SIZE, SIZE, CELLS, CELLS).rotateX(-Math.PI / 2);
+  g.attributes.position.array.forEach((_, i, a) => { if (i % 3 === 1) a[i] = heights[(i - 1) / 3]; });
+  g = g.toNonIndexed(); g.computeVertexNormals();
+  const p = g.attributes.position, n = g.attributes.normal, col = new Float32Array(p.count * 3), c = new THREE.Color();
+  const tone = ['#7dbb4e', '#6fae48', '#8ac653', '#5f9f45'].map(x => new THREE.Color(x));
+  const sand = new THREE.Color('#f0d9a0'), wet = new THREE.Color('#cfb27a'), rock = new THREE.Color('#8f979b'), rock2 = new THREE.Color('#a9aeac');
+  for (let i = 0; i < p.count; i += 3) {
+    const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, x = p.getX(i), z = p.getZ(i), rnd = hash(Math.round(x * 9), Math.round(z * 9) + i);
+    if (y < 0.35) c.copy(wet);
+    else if (y < 1.5 + rnd * 0.4 || (inPond(x, z) && y < POND.y + 0.4)) c.copy(sand);
+    else if (n.getY(i) < 0.72 || y > 14 + rnd * 2) c.copy(rnd > 0.5 ? rock : rock2);
+    else c.copy(tone[Math.floor(noise(x / 14, z / 14) * 3 + rnd)]);
+    c.multiplyScalar(0.95 + rnd * 0.1);
+    for (let k = 0; k < 3; k++) c.toArray(col, (i + k) * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = mesh(g); m.castShadow = false;
+  scene.add(m);
+}
+
+const waves = { value: 0 };
+{ // sea and pond
+  const sea = new THREE.MeshLambertMaterial({ color: '#1fa3b5', transparent: true, opacity: 0.86, flatShading: true });
+  sea.onBeforeCompile = s => {
+    s.uniforms.uTime = waves;
+    s.vertexShader = 'uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\ntransformed.z += sin(position.x*.21+uTime)*.13 + sin(position.y*.27-uTime*1.3)*.11 + sin((position.x+position.y)*.9)*.05;');
+  };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000, 160, 160), sea);
+  m.rotation.x = -Math.PI / 2; scene.add(m);
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(POND.r, 28), new THREE.MeshLambertMaterial({ color: '#4fc3e8', transparent: true, opacity: 0.8 }));
+  pond.rotation.x = -Math.PI / 2; pond.position.set(POND.x, POND.y, POND.z); scene.add(pond);
+}
+
+// sky
+const skyColours = { top: { value: new THREE.Color() }, low: { value: new THREE.Color() } };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyColours,
+  vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'uniform vec3 top; uniform vec3 low; varying float h; void main(){ gl_FragColor = vec4(mix(low, top, smoothstep(0., .5, h)), 1.);\n#include <colorspace_fragment>\n}',
+}));
+sky.renderOrder = -1;
+const glow = (r, c) => new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), new THREE.MeshBasicMaterial({ color: c, fog: false }));
+const sunBall = glow(26, '#fff1b8'), moonBall = glow(17, '#e8eeff');
+const stars = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: '#fff', size: 2.2, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
+{
+  const rnd = seeded(4), p = [];
+  for (let i = 0; i < 420; i++) { V.set(rnd() - 0.5, rnd() * 0.5, rnd() - 0.5).normalize().multiplyScalar(660); p.push(V.x, V.y, V.z); }
+  stars.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+}
+const heaven = new THREE.Group(); heaven.add(sky, sunBall, moonBall, stars); scene.add(heaven);
+const clouds = new THREE.Group();
+const cloudMat = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false, emissive: '#ffffff' });
+{
+  const rnd = seeded(8), puff = lump(1, 1, 0.2, 3), mat = cloudMat;
+  for (let i = 0; i < 11; i++) {
+    const parts = [];
+    for (let k = 0; k < 4; k++) parts.push([puff, '#ffffff', [k * 9 - 14 + rnd() * 4, rnd() * 2, rnd() * 6], [0, rnd() * 6, 0], [8 + rnd() * 5, 3.5 + rnd() * 2.5, 6 + rnd() * 3]]);
+    const m = mesh(build(parts), false, mat), a = i / 11 * 6.28 + rnd();
+    m.position.set(Math.cos(a) * (190 + rnd() * 160), 75 + rnd() * 45, Math.sin(a) * (190 + rnd() * 160)); m.rotation.y = rnd() * 6;
+    clouds.add(m);
+  }
+}
+scene.add(clouds);
+// phase, sky top, horizon, light colour, light strength, ambient strength
+const SKY = [
+  [0, '#5d86c4', '#ffb98a', '#ffc08a', 1.7, 1.3], [0.09, '#2f8fd8', '#c2e8ec', '#fff3d8', 3.1, 1.7],
+  [0.5, '#2f8fd8', '#c2e8ec', '#fff0cf', 3.1, 1.7], [0.6, '#54509a', '#ff8a5a', '#ff9a5c', 1.9, 1.2],
+  [0.68, '#0a1233', '#23386b', '#8fa8ff', 0.75, 0.75], [0.94, '#0a1233', '#23386b', '#8fa8ff', 0.75, 0.75], [1, '#5d86c4', '#ffb98a', '#ffc08a', 1.7, 1.3],
+].map(([t, a, b, c, i, h]) => ({ t, top: new THREE.Color(a), low: new THREE.Color(b), light: new THREE.Color(c), i, h }));
+function paintSky(phase, focus) {
+  let k = 1; while (SKY[k].t < phase) k++;
+  const a = SKY[k - 1], b = SKY[k], t = (phase - a.t) / (b.t - a.t || 1);
+  skyColours.top.value.lerpColors(a.top, b.top, t);
+  skyColours.low.value.lerpColors(a.low, b.low, t);
+  scene.fog.color.copy(skyColours.low.value);
+  sun.color.lerpColors(a.light, b.light, t);
+  sun.intensity = mix(a.i, b.i, t); hemi.intensity = mix(a.h, b.h, t);
+  cloudMat.emissive.copy(skyColours.low.value).multiplyScalar(0.55);
+  const arc = phase < DUSK ? phase / DUSK * Math.PI : (phase - DUSK) / (1 - DUSK) * Math.PI;
+  V.set(Math.cos(arc), Math.sin(arc) * 0.9 + 0.12, 0.45).normalize();
+  // Move the shadow area in small steps so that shadow edges do not shimmer.
+  sun.target.position.set(Math.round(focus.x / 2) * 2, focus.y, Math.round(focus.z / 2) * 2);
+  sun.position.copy(sun.target.position).addScaledVector(V, 80);
+  const day = phase < DUSK;
+  sunBall.visible = day; moonBall.visible = !day;
+  (day ? sunBall : moonBall).position.set(Math.cos(arc) * 600, Math.sin(arc) * 420 - 10, 270);
+  stars.material.opacity = smooth(0.6, 0.7, phase) * (1 - smooth(0.92, 1, phase));
+  stars.visible = stars.material.opacity > 0;
+  heaven.position.copy(camera.position);
+}
+
+// ---------------------------------------------------------------- things that grow
+const GEO = {
+  pine: build([[tube(0.16, 0.27, 1.7), '#7a5230', [0, 0.7, 0]], [cone(1.6, 2.2), '#2f7a4b', [0, 2.3, 0]], [cone(1.25, 1.9), '#3a8c55', [0, 3.5, 0], [0, 0.5, 0]], [cone(0.8, 1.6), '#4a9f60', [0, 4.6, 0], [0, 1, 0]]]),
+  oak: build([[tube(0.2, 0.32, 2.4), '#80583a', [0, 1, 0]], [lump(1.5, 1, 0.3, 1), '#5fa83f', [0, 3.2, 0]], [lump(1, 1, 0.3, 2), '#78bd49', [0.95, 3.7, 0.35]], [lump(0.9, 1, 0.3, 5), '#4f9638', [-0.9, 2.9, -0.4]]]),
+  palm: build([
+    [tube(0.2, 0.28, 1.6), '#b08a5a', [0, 0.7, 0], [0, 0, -0.08]], [tube(0.17, 0.2, 1.6), '#a17c4e', [0.2, 2.1, 0], [0, 0, -0.2]], [tube(0.14, 0.17, 1.6), '#b08a5a', [0.6, 3.5, 0], [0, 0, -0.3]],
+    ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => {
+      const a = i / 7 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), leaf = i % 2 ? '#5fb04a' : '#469a45';
+      return [[box(1.2, 0.07, 0.5), leaf, [0.85 + c * 0.6, 4.4, s * 0.6], [0, -a, 0.12]], [box(1.3, 0.06, 0.36), leaf, [0.85 + c * 1.7, 4.18, s * 1.7], [0, -a, -0.5]]];
+    }),
+    [lump(0.2, 1, 0, 1), '#6b4226', [1.05, 4.05, 0.15]], [lump(0.2, 1, 0, 1), '#5c3820', [0.7, 4, -0.2]],
+  ]),
+  rock: build([[lump(1, 1, 0.45, 11), '#9aa3a8', [0, 0.35, 0], [0, 0, 0], [1, 0.8, 0.9]], [lump(0.5, 1, 0.4, 4), '#b3babc', [0.75, 0.2, 0.45]]]),
+  bush: build([[lump(0.75, 1, 0.3, 6), '#3f8c46', [0, 0.45, 0], [0, 0, 0], [1, 0.8, 1]], [lump(0.5, 1, 0.3, 9), '#57a34d', [0.5, 0.35, 0.3]]]),
+  berries: build(Array.from({ length: 14 }, (_, i) => {
+    const a = i * 2.4, u = 0.2 + (i % 5) * 0.16;
+    return [new THREE.OctahedronGeometry(0.1), i % 3 ? '#e8385c' : '#ff6b86', [Math.cos(a) * 0.76 * Math.sqrt(1 - u * u * 0.7), 0.42 + u * 0.62, Math.sin(a) * 0.76 * Math.sqrt(1 - u * u * 0.7)]];
+  })),
+};
+const KIND = {
+  pine: { hp: 4, r: 0.45, verb: 'Chop tree', size: [0.85, 1.5] }, oak: { hp: 4, r: 0.45, verb: 'Chop tree', size: [0.85, 1.35] },
+  palm: { hp: 4, r: 0.4, verb: 'Chop palm', size: [0.9, 1.3] }, rock: { hp: 4, r: 0.95, verb: 'Mine rock', size: [0.7, 1.25] },
+  bush: { hp: 1, r: 0.55, verb: 'Pick berries', size: [0.85, 1.2] },
+};
+const isTree = t => t.kind === 'pine' || t.kind === 'oak' || t.kind === 'palm';
+
+const START = { x: 0, z: 0 };
+for (let z = 110; z > 0; z -= 0.5) if (groundAt(START.x, z) > 1.1) { START.z = z; break; }
+
+const things = [];
+{
+  const rnd = seeded(77);
+  const scatter = (count, pick) => {
+    for (let tries = 0, n = 0; n < count && tries < count * 40; tries++) {
+      const x = (rnd() - 0.5) * 200, z = (rnd() - 0.5) * 200, y = groundAt(x, z), kind = pick(x, z, y);
+      if (!kind || inPond(x, z, 1.5) || Math.hypot(x - START.x, z - START.z) < 4) continue;
+      if (things.some(t => Math.hypot(t.x - x, t.z - z) < 2.4)) continue;
+      const [a, b] = KIND[kind].size, size = mix(a, b, rnd());
+      things.push({ kind, x, y, z, size, turn: rnd() * 6.28, r: KIND[kind].r * size, hp: KIND[kind].hp, gone: false, back: 0, shake: 0, fall: 0 });
+      n++;
+    }
+  };
+  scatter(42, (x, z, y) => y > 0.9 && y < 1.9 && 'palm');
+  scatter(230, (x, z, y) => y > 2 && y < 14 && noise(x / 18 + 40, z / 18) > 0.42 && (y > 6.5 || rnd() < 0.35 ? 'pine' : 'oak'));
+  scatter(85, (x, z, y) => y > 0.8 && 'rock');
+  scatter(46, (x, z, y) => y > 1.7 && y < 9 && 'bush');
+}
+const banks = {};
+for (const kind of [...Object.keys(KIND), 'berries']) {
+  const list = things.filter(t => t.kind === (kind === 'berries' ? 'bush' : kind));
+  list.forEach((t, i) => { t.slot = i; });
+  const m = new THREE.InstancedMesh(GEO[kind], solid, list.length);
+  m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+  banks[kind] = m; scene.add(m);
+}
+function place(t) {
+  const wob = t.shake > 0 && !calm ? Math.sin(t.shake * 50) * t.shake * 0.2 : 0;
+  const tip = t.fall ? t.fall * t.fall * 1.5 : 0;
+  Q.setFromAxisAngle(V.set(Math.cos(t.away || 0), 0, -Math.sin(t.away || 0)), tip + wob);
+  Q.multiply(new THREE.Quaternion().setFromAxisAngle(V.set(0, 1, 0), t.turn));
+  const hidden = t.gone && !t.fall && t.kind !== 'bush';
+  M.compose(V.set(t.x, t.y - 0.05, t.z), Q, S.setScalar(hidden ? 0 : t.size));
+  banks[t.kind].setMatrixAt(t.slot, M); banks[t.kind].instanceMatrix.needsUpdate = true;
+  if (t.kind === 'bush') {
+    if (t.gone) M.compose(V, Q, S.setScalar(0));
+    banks.berries.setMatrixAt(t.slot, M); banks.berries.instanceMatrix.needsUpdate = true;
+  }
+}
+{ // grass and flowers, for looks only
+  const rnd = seeded(5);
+  const sprinkle = (geo, count, low) => {
+    const m = new THREE.InstancedMesh(geo, solid, count); m.receiveShadow = true; m.frustumCulled = false;
+    for (let i = 0; i < count;) {
+      const x = (rnd() - 0.5) * 190, z = (rnd() - 0.5) * 190, y = groundAt(x, z);
+      if (y < low || y > 13 || inPond(x, z, 0.5)) continue;
+      m.setMatrixAt(i++, M.compose(V.set(x, y - 0.03, z), Q.setFromEuler(E.set(0, rnd() * 6, 0)), S.setScalar(0.7 + rnd() * 0.8)));
+    }
+    scene.add(m);
+  };
+  sprinkle(build([-0.35, 0, 0.35].map((a, i) => [cone(0.07, 0.5, 3), i % 2 ? '#9fd45f' : '#5f9f45', [a * 0.35, 0.22, (i - 1) * 0.08], [0, i, -a]])), 1700, 1.9);
+  for (const c of ['#ffd166', '#ff8fa3', '#ffffff'])
+    sprinkle(build([[box(0.03, 0.32, 0.03), '#5f9f45', [0, 0.16, 0]], [new THREE.OctahedronGeometry(0.1), c, [0, 0.36, 0], [0, 0, 0], [1, 0.6, 1]]]), 90, 2);
+}
+
+// ---------------------------------------------------------------- built things
+const log = tube(0.1, 0.1, 1.2);
+const fireGeo = build([
+  ...[0, 1, 2, 3].map(i => [log, i % 2 ? '#6b4226' : '#80583a', [0, 0.16, 0], [0, i * Math.PI / 4, Math.PI / 2 - 0.12]]),
+  ...Array.from({ length: 9 }, (_, i) => [lump(0.2, 0, 0.3, i), i % 2 ? '#8f979b' : '#a9b0b2', [Math.cos(i / 9 * 6.283) * 0.78, 0.08, Math.sin(i / 9 * 6.283) * 0.78]]),
+]);
+const flameGeo = build([[cone(0.38, 1.1, 6), '#ff7a2f', [0, 0.65, 0]], [cone(0.2, 0.6, 5), '#ff9a3c', [0.25, 0.42, 0.1]], [cone(0.2, 0.65, 5), '#ff9a3c', [-0.2, 0.45, -0.15]], [cone(0.2, 0.75, 6), '#ffe27a', [0, 0.5, 0.24]], [cone(0.2, 0.75, 6), '#ffe27a', [0, 0.5, -0.24]]]);
+const flameMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+const shelterGeo = build([
+  ...[-1.1, 1.1].flatMap(z => [[tube(0.08, 0.09, 2.7), '#80583a', [-0.7, 1.05, z], [0, 0, -0.58]], [tube(0.08, 0.09, 2.7), '#80583a', [0.7, 1.05, z], [0, 0, 0.58]]]),
+  [tube(0.08, 0.08, 2.7), '#6b4226', [0, 2.08, 0], [Math.PI / 2, 0, 0]],
+  ...[0, 1, 2, 3].flatMap(i => [-1, 1].map(s => [box(0.75, 0.1, 2.5), ['#7fae4c', '#6b9c41', '#8cbb57', '#628f3c'][i], [s * (0.3 + i * 0.35), 1.85 - i * 0.53, 0], [0, 0, -s * 1]])),
+  [box(1.5, 0.12, 2.1), '#c9ad6a', [0, 0.06, 0]],
+]);
+const fires = [], shelters = [];
+const lamps = [0, 1].map(() => { const l = new THREE.PointLight('#ff8a3c', 0, 20, 1.3); scene.add(l); return l; });
+function addFire(x, z, fuel) {
+  const g = new THREE.Group(), flame = mesh(flameGeo, false, flameMat);
+  g.add(mesh(fireGeo), flame); g.position.set(x, groundAt(x, z), z); scene.add(g);
+  fires.push({ kind: 'fire', x, z, r: 0.75, fuel, g, flame });
+}
+function addShelter(x, z, turn) {
+  const g = mesh(shelterGeo); g.position.set(x, groundAt(x, z), z); g.rotation.y = turn; scene.add(g);
+  shelters.push({ kind: 'shelter', x, z, r: 1.35, turn, g });
+}
+const nearFire = (x, z, d) => fires.some(f => f.fuel > 0 && Math.hypot(f.x - x, f.z - z) < d);
+
+const boat = mesh(build([
+  [box(2.2, 0.9, 5), '#a4562f', [0, 0.35, 0]], [cone(1.55, 2, 4), '#a4562f', [0, 0.35, -3.4], [-Math.PI / 2, Math.PI / 4, 0], [1, 1, 0.42]], [box(1.8, 0.1, 4.6), '#ecc68f', [0, 0.82, 0]],
+  [tube(0.09, 0.11, 6), '#6b4226', [0, 3.6, -0.4]], [box(0.06, 3.6, 2.6), '#fff8ea', [0, 4, 1]], [box(0.07, 0.7, 2.6), '#ff6f4e', [0, 4, 1]],
+]));
+boat.visible = false; scene.add(boat);
+
+// ---------------------------------------------------------------- animals
+const wolfBody = build([
+  [box(0.5, 0.52, 1.2), '#5d6472', [0, 0.82, 0]], [box(0.58, 0.6, 0.5), '#4b515e', [0, 0.88, -0.45]], [box(0.4, 0.4, 0.42), '#6b7382', [0, 1.12, -0.88]],
+  [box(0.2, 0.18, 0.34), '#8a92a0', [0, 1.04, -1.2]], [box(0.1, 0.08, 0.06), '#1b1d24', [0, 1.1, -1.38]], [cone(0.1, 0.24, 4), '#4b515e', [-0.13, 1.42, -0.8]], [cone(0.1, 0.24, 4), '#4b515e', [0.13, 1.42, -0.8]],
+  [box(0.15, 0.15, 0.66), '#4b515e', [0, 0.88, 0.85], [0.6, 0, 0]],
+]);
+const legGeo = build([[box(0.14, 0.62, 0.16), '#4b515e', [0, -0.3, 0]]]);
+const eyeGeo = build([-1, 1].map(s => [box(0.07, 0.06, 0.03), '#ffe14a', [s * 0.11, 1.18, -1.1]]));
+const rabbitGeo = build([[lump(0.24, 1, 0.1, 1), '#c9a27a', [0, 0.24, 0.04], [0, 0, 0], [0.85, 0.9, 1.25]], [lump(0.16, 1, 0.1, 2), '#d6b18a', [0, 0.44, -0.24]], [box(0.06, 0.28, 0.05), '#b98f68', [-0.07, 0.68, -0.2], [0.2, 0, 0.1]], [box(0.06, 0.28, 0.05), '#b98f68', [0.07, 0.68, -0.2], [0.2, 0, -0.1]], [lump(0.09, 0, 0, 3), '#ffffff', [0, 0.28, 0.35]]]);
+const wolves = [], rabbits = [];
+function addWolf(x, z) {
+  const g = new THREE.Group(), eyes = mesh(eyeGeo, false, flameMat), legs = [];
+  g.add(mesh(wolfBody), eyes);
+  for (const [lx, lz] of [[-0.18, -0.45], [0.18, -0.45], [-0.18, 0.45], [0.18, 0.45]]) { const l = mesh(legGeo); l.position.set(lx, 0.62, lz); legs.push(l); g.add(l); }
+  scene.add(g);
+  wolves.push({ kind: 'wolf', x, z, r: 0.6, hp: 6, g, legs, yaw: 0, step: 0, bite: 1, side: Math.random() < 0.5 ? -1 : 1, dead: 0, push: 0, lunge: 0 });
+}
+function addRabbit() {
+  for (let i = 0; i < 200; i++) {
+    const x = (Math.random() - 0.5) * 150, z = (Math.random() - 0.5) * 150, y = groundAt(x, z);
+    if (y < 2 || y > 10 || inPond(x, z, 1) || Math.hypot(x - me.x, z - me.z) < 18) continue;
+    const g = mesh(rabbitGeo); scene.add(g);
+    rabbits.push({ kind: 'rabbit', x, z, r: 0.35, hp: 1, g, yaw: Math.random() * 6, hop: 0, rest: Math.random() * 3 });
+    return;
+  }
+}
+function removeAll(list) { for (const a of list) scene.remove(a.g); list.length = 0; }
+
+// ---------------------------------------------------------------- hands and chips
+const hand = new THREE.Group(); camera.add(hand);
+const held = {
+  fist: mesh(build([[box(0.13, 0.13, 0.42), '#d99a6c', [0, -0.02, 0.16]], [box(0.15, 0.15, 0.16), '#e5ab7e', [0, 0, -0.1]]]), false),
+  axe: mesh(build([[tube(0.022, 0.026, 0.62), '#80583a', [0, 0.12, 0]], [box(0.05, 0.15, 0.24), '#aab3b7', [0, 0.36, -0.08]], [box(0.02, 0.18, 0.06), '#dfe6e8', [0, 0.36, -0.21]], [box(0.12, 0.11, 0.13), '#e5ab7e', [0, -0.08, 0]], [box(0.11, 0.11, 0.4), '#d99a6c', [0, -0.12, 0.24], [-0.2, 0, 0]]]), false),
+  spear: mesh(build([[tube(0.02, 0.024, 1.5), '#80583a', [0, 0.04, -0.35], [Math.PI / 2 - 0.08, 0, 0]], [cone(0.05, 0.24, 4), '#dfe6e8', [0, 0.11, -1.2], [-Math.PI / 2 - 0.08, 0, 0]], [box(0.12, 0.11, 0.13), '#e5ab7e', [0, 0, 0]], [box(0.11, 0.11, 0.4), '#d99a6c', [0, -0.03, 0.26], [-0.1, 0, 0]]]), false),
+};
+hand.add(...Object.values(held)); hand.scale.setScalar(0.62);
+
+const chipMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), 60);
+chipMesh.frustumCulled = false; scene.add(chipMesh);
+const chips = Array.from({ length: 60 }, () => ({ life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 0 }));
+chips.forEach((_, i) => chipMesh.setColorAt(i, new THREE.Color('#fff')));
+let nextChip = 0;
+function burst(x, y, z, colour, n = 7) {
+  const c = new THREE.Color(colour);
+  while (n--) {
+    const i = nextChip++ % chips.length;
+    Object.assign(chips[i], { life: 0.8, x, y, z, vx: (Math.random() - 0.5) * 5, vy: 1.5 + Math.random() * 3, vz: (Math.random() - 0.5) * 5, s: 0.05 + Math.random() * 0.09 });
+    chipMesh.setColorAt(i, c);
+  }
+  chipMesh.instanceColor.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- sound (all synthesised)
+let audio, master, noiseBuf, surf, crackle;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* storage is optional */ } },
+};
+let muted = store.get('driftwood-muted') === '1';
+function startAudio() {
+  if (audio) { audio.resume(); return; }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  audio = new Ctx(); master = audio.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(audio.destination);
+  noiseBuf = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const loop = (freq, type) => {
+    const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = freq; g.gain.value = 0;
+    s.connect(f).connect(g).connect(master); s.start(); return g;
+  };
+  surf = loop(480, 'lowpass'); crackle = loop(2600, 'highpass');
+}
+function thud(freq, len, vol, type = 'lowpass') {
+  if (!audio) return;
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(), t = audio.currentTime;
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + len);
+}
+function tone(from, to, len, vol, type = 'sine', wait = 0) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + wait;
+  o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.05, len / 4)); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(g).connect(master); o.start(t); o.stop(t + len);
+}
+const sound = {
+  chop() { thud(700, 0.16, 0.9); tone(190, 90, 0.1, 0.35, 'triangle'); },
+  mine() { thud(3000, 0.09, 0.5, 'highpass'); tone(900, 500, 0.07, 0.2, 'square'); },
+  fall() { thud(260, 0.8, 1); }, pick() { tone(520, 780, 0.1, 0.2); }, eat() { thud(1300, 0.09, 0.4); setTimeout(() => thud(1100, 0.09, 0.4), 140); },
+  drink() { tone(320, 620, 0.12, 0.2); tone(300, 580, 0.12, 0.2, 'sine', 0.16); }, hurt() { tone(220, 90, 0.25, 0.4, 'sawtooth'); thud(400, 0.2, 0.7); },
+  craft() { [392, 523, 659].forEach((f, i) => tone(f, f, 0.18, 0.2, 'triangle', i * 0.09)); }, no() { tone(180, 150, 0.14, 0.2, 'square'); },
+  howl() { tone(330, 560, 0.7, 0.12); tone(560, 400, 1.3, 0.12, 'sine', 0.65); }, swing() { thud(900, 0.12, 0.12, 'bandpass'); },
+  win() { [392, 494, 587, 784].forEach((f, i) => tone(f, f, 0.5, 0.22, 'triangle', i * 0.16)); },
+};
+
+// ---------------------------------------------------------------- game state
+const me = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, vy: 0, grounded: true };
+let g;                       // everything about the current run that gets saved
+let mode = 'title';          // title, play, pause, dead, won
+let target = null, cooldown = 0, swing = 0, sleeping = false, bob = 0, hurtFlash = 0, cold = false, lastHit = '', saveIn = 5, spawnIn = 0;
+const newRun = () => ({
+  time: DAY * 0.05, health: 100, hunger: 85, thirst: 80, axe: false, spear: false, night: -1, killed: 0,
+  bag: { wood: 0, stone: 0, berry: 0, coconut: 0, raw: 0, cooked: 0 },
+});
+const phase = () => (g.time % DAY) / DAY;
+const day = () => Math.floor(g.time / DAY);
+const isNight = () => phase() > DUSK + 0.02 && phase() < 0.97;
+
+const SAVE = 'driftwood-save';
+function pack() {
+  return {
+    v: 1, ...g, me: [me.x, me.z, me.yaw, me.pitch].map(n => +n.toFixed(2)),
+    gone: things.flatMap((t, i) => t.gone ? [[i, Math.round(t.back)]] : []),
+    fires: fires.map(f => [f.x, f.z, f.fuel]), shelters: shelters.map(s => [s.x, s.z, s.turn]),
+  };
+}
+function readSave(raw) {
+  try {
+    const s = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return s && s.v === 1 && s.bag && Number.isFinite(s.time) && Array.isArray(s.me) ? s : null;
+  } catch { return null; }
+}
+function save() { if (mode === 'play' || mode === 'pause') store.set(SAVE, JSON.stringify(pack())); }
+
+function load(s) {
+  removeAll(wolves); removeAll(rabbits); removeAll(fires); removeAll(shelters);
+  g = newRun(); target = null; sleeping = false; cold = false; hurtFlash = 0; cooldown = 0; me.vy = 0; boat.visible = false;
+  for (const t of things) Object.assign(t, { gone: false, hp: KIND[t.kind].hp, back: 0, shake: 0, fall: 0 });
+  if (s) {
+    for (const k of ['time', 'health', 'hunger', 'thirst', 'axe', 'spear', 'night', 'killed']) if (k in s) g[k] = s[k];
+    Object.assign(g.bag, s.bag);
+    [me.x, me.z, me.yaw, me.pitch] = s.me;
+    for (const [i, back] of s.gone) if (things[i]) Object.assign(things[i], { gone: true, back });
+    s.fires.forEach(f => addFire(...f)); s.shelters.forEach(a => addShelter(...a));
+  } else Object.assign(me, { x: START.x, z: START.z, yaw: 0, pitch: -0.04 });
+  me.y = floorAt(me.x, me.z);
+  things.forEach(place);
+  while (rabbits.length < 9) { const n = rabbits.length; addRabbit(); if (rabbits.length === n) break; }
+}
+
+// ---------------------------------------------------------------- rules
+const floorAt = (x, z) => Math.max(groundAt(x, z), inPond(x, z) ? POND.y - 0.9 : -0.9);
+function toast(text) {
+  const d = document.createElement('div'); d.textContent = text; $('toasts').append(d);
+  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  setTimeout(() => d.remove(), 2200);
+}
+function gain(item, n) { g.bag[item] += n; toast(`+${n} ${LABEL[item]}`); }
+function hurt(n, why) {
+  g.health -= n; lastHit = why; hurtFlash = Math.min(1, hurtFlash + 0.7);
+  if (sleeping) { sleeping = false; toast('Something bit you awake!'); }
+  sound.hurt();
+}
+const canPay = cost => Object.entries(cost).every(([k, n]) => g.bag[k] >= n);
+
+function craft(r) {
+  if (sleeping || g[r.id] === true) return;
+  if (!canPay(r.cost)) {
+    const lack = Object.entries(r.cost).filter(([k, n]) => g.bag[k] < n).map(([k, n]) => `${n - g.bag[k]} more ${LABEL[k]}`);
+    toast(`Needs ${lack.join(' and ')}`); sound.no(); return;
+  }
+  if (r.id === 'fire' || r.id === 'shelter') {
+    const reach = r.id === 'fire' ? 2.4 : 3.4, size = r.id === 'fire' ? 0.8 : 1.6;
+    const x = me.x - Math.sin(me.yaw) * reach, z = me.z - Math.cos(me.yaw) * reach;
+    const blocked = groundAt(x, z) < 0.5 || inPond(x, z, 0.5) || [...things.filter(t => !t.gone || t.kind === 'bush'), ...fires, ...shelters].some(t => Math.hypot(t.x - x, t.z - z) < t.r + size);
+    if (blocked) { toast('No room there. Face open ground'); sound.no(); return; }
+    if (r.id === 'fire') addFire(x, z, 80); else addShelter(x, z, me.yaw);
+  } else g[r.id] = true;
+  for (const [k, n] of Object.entries(r.cost)) g.bag[k] -= n;
+  toast(`${r.name} ready`); sound.craft();
+}
+const nextFood = () => FOODS.find(f => g.bag[f.id] > 0);
+function eat() {
+  const f = nextFood();
+  if (sleeping) return;
+  if (!f) { toast('Nothing to eat'); sound.no(); return; }
+  if (g.hunger > 97 && (!f.thirst || g.thirst > 97)) { toast('You are full'); return; }
+  g.bag[f.id]--; g.hunger = Math.min(100, g.hunger + f.hunger); g.thirst = Math.min(100, g.thirst + f.thirst);
+  g.health = Math.min(100, g.health + f.health); if (f.health < 0) lastHit = 'Raw meat was one bite too many.';
+  toast(`Ate ${f.name}`); sound.eat();
+}
+
+function findTarget() {
+  const fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), reach = g.spear ? 3.3 : 2.5;
+  let best = null, score = 1e9;
+  const test = (o, range) => {
+    const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz), facing = (dx * fx + dz * fz) / (d || 1);
+    if (d - o.r > range || facing < (d < 1.6 ? 0.45 : 0.8)) return;
+    const s = d - o.r - facing * 3 - (o.kind === 'wolf' ? 3 : 0);
+    if (s < score) { score = s; best = o; }
+  };
+  for (const w of wolves) if (!w.dead) test(w, reach);
+  for (const r of rabbits) test(r, reach);
+  for (const t of things) if (!t.gone) test(t, 1.9);
+  for (const f of fires) test(f, 2.2);
+  for (const s of shelters) test(s, 2.6);
+  if (!best && inPond(me.x, me.z, 2) && ((POND.x - me.x) * fx + (POND.z - me.z) * fz > 0 || inPond(me.x, me.z))) best = { kind: 'water' };
+  return best;
+}
+function verb(t) {
+  if (!t) return '';
+  if (t.kind === 'wolf') return 'Hit wolf';
+  if (t.kind === 'rabbit') return 'Catch rabbit';
+  if (t.kind === 'water') return 'Drink';
+  if (t.kind === 'fire') return g.bag.raw ? 'Cook meat' : t.fuel > 0 ? `Add wood (${Math.ceil(t.fuel)}s left)` : 'Relight with 1 wood';
+  if (t.kind === 'shelter') return !isNight() ? 'Shelter: sleep here at night' : nearFire(t.x, t.z, 9) ? 'Sleep until sunrise' : 'Needs a burning fire nearby';
+  return KIND[t.kind].verb;
+}
+function act() {
+  if (cooldown > 0 || sleeping) return;
+  cooldown = 0.45; swing = 1;
+  const t = target;
+  if (!t) { sound.swing(); return; }
+  const tx = t.x, tz = t.z, ty = t.kind === 'water' ? 0 : groundAt(tx, tz);
+  // Chips fly from the side of the object that faces the player.
+  const near = t.r ? t.r / (Math.hypot(me.x - tx, me.z - tz) || 1) : 0, hx = tx + (me.x - tx) * near, hz = tz + (me.z - tz) * near;
+  if (isTree(t)) {
+    t.hp -= g.axe ? 2 : 1; t.shake = 0.3; t.away = Math.atan2(tx - me.x, tz - me.z);
+    gain('wood', 1); sound.chop(); burst(hx, ty + 1.1, hz, '#d9a066');
+    if (t.hp <= 0) { t.gone = true; t.fall = 0.01; t.back = 1e9; gain('wood', 2); if (t.kind === 'palm') gain('coconut', 2); sound.fall(); }
+  } else if (t.kind === 'rock') {
+    t.hp--; t.shake = 0.2; gain('stone', g.axe ? 2 : 1); sound.mine(); burst(hx, ty + 0.7, hz, '#c3cacc');
+    if (t.hp <= 0) { t.gone = true; t.back = 1e9; burst(tx, ty + 0.5, tz, '#9aa3a8', 16); }
+  } else if (t.kind === 'bush') {
+    t.gone = true; t.back = g.time + 140; t.shake = 0.3; gain('berry', 3); sound.pick();
+  } else if (t.kind === 'water') {
+    if (g.thirst > 98) toast('Not thirsty'); else { g.thirst = Math.min(100, g.thirst + 22); sound.drink(); }
+  } else if (t.kind === 'rabbit') {
+    gain('raw', 1); sound.pick(); burst(tx, ty + 0.4, tz, '#e8d3bd'); scene.remove(t.g); rabbits.splice(rabbits.indexOf(t), 1);
+  } else if (t.kind === 'wolf') {
+    t.hp -= g.spear ? 3 : g.axe ? 2 : 1; t.push = 0.25; sound.chop(); burst(tx, ty + 0.9, tz, '#c0453a');
+    if (t.hp <= 0) { t.dead = 0.01; g.killed++; gain('raw', 2); }
+  } else if (t.kind === 'fire') {
+    if (g.bag.raw && t.fuel > 0) { const n = g.bag.raw; g.bag.raw = 0; gain('cooked', n); sound.eat(); }
+    else if (g.bag.wood) { g.bag.wood--; t.fuel = Math.min(160, Math.max(0, t.fuel) + 20); toast('Fire fed'); sound.pick(); }
+    else { toast('Needs wood'); sound.no(); }
+  } else if (t.kind === 'shelter') {
+    if (isNight() && nearFire(t.x, t.z, 9)) sleeping = true;
+    else { toast(isNight() ? 'Light a campfire next to it first' : 'Come back after dark'); sound.no(); }
+  }
+}
+
+function pushOut(o, r) {
+  for (const list of [things, fires, shelters]) for (const t of list) {
+    if (t.gone && t.kind !== 'bush') continue;
+    const dx = o.x - t.x, dz = o.z - t.z, min = t.r + r;
+    if (Math.abs(dx) > min || Math.abs(dz) > min) continue;
+    const d = Math.hypot(dx, dz);
+    if (d < min && d > 0.001) { o.x = t.x + dx / d * min; o.z = t.z + dz / d * min; }
+  }
+}
+function turnTo(a, want, rate) { return a + clamp(Math.atan2(Math.sin(want - a), Math.cos(want - a)), -rate, rate); }
+
+function stepWolf(w, dt) {
+  const y = groundAt(w.x, w.z);
+  if (w.dead) {
+    w.dead += dt; w.g.rotation.z = Math.min(1.5, w.dead * 5);
+    w.g.position.y = y + 0.2 - Math.max(0, w.dead - 1.5) * 0.8;
+    return w.dead < 3;
+  }
+  const dx = me.x - w.x, dz = me.z - w.z, d = Math.hypot(dx, dz) || 1;
+  let vx = dx / d, vz = dz / d, speed = d > 14 ? 5.2 : 4.3;
+  const f = fires.find(q => q.fuel > 0 && Math.hypot(q.x - w.x, q.z - w.z) < FIRE_SAFE + 1);
+  const leaving = !isNight();
+  if (leaving) { vx = -vx; vz = -vz; speed = 6; }
+  else if (f) {            // prowl around the edge of the firelight
+    const ax = w.x - f.x, az = w.z - f.z, a = Math.hypot(ax, az) || 1, out = a < FIRE_SAFE ? 1.4 : 0.1;
+    vx = ax / a * out - az / a * w.side; vz = az / a * out + ax / a * w.side; speed = a < FIRE_SAFE - 1 ? 5 : 2;
+  } else if (d < 1.5) speed = 0;
+  if (w.push > 0) { w.push -= dt; vx = -dx / d; vz = -dz / d; speed = 9; }
+  const n = Math.hypot(vx, vz) || 1, nx = w.x + vx / n * speed * dt, nz = w.z + vz / n * speed * dt;
+  if (groundAt(nx, nz) > -0.4) { w.x = nx; w.z = nz; } else w.side = -w.side;
+  for (const o of wolves) if (o !== w && !o.dead) { const a = w.x - o.x, b = w.z - o.z, q = Math.hypot(a, b); if (q < 1.3 && q > 0.01) { w.x += a / q * dt * 2; w.z += b / q * dt * 2; } }
+  pushOut(w, 0.4);
+  w.bite -= dt; w.lunge = Math.max(0, w.lunge - dt * 4);
+  if (!leaving && d < 1.9 && w.bite <= 0 && !nearFire(me.x, me.z, 3)) { w.bite = 1.7; w.lunge = 1; hurt(9, 'The wolves got you.'); }
+  if (w.push <= 0) w.yaw = turnTo(w.yaw, Math.atan2(-vx, -vz), dt * 7);
+  w.step += speed * dt * 2.6;
+  w.legs.forEach((l, i) => { l.rotation.x = Math.sin(w.step + (i === 0 || i === 3 ? 0 : Math.PI)) * Math.min(0.7, speed * 0.2); });
+  const lx = Math.sin(w.lunge * Math.PI) * 0.5;
+  w.g.position.set(w.x - Math.sin(w.yaw) * lx, y + lx * 0.5, w.z - Math.cos(w.yaw) * lx); w.g.rotation.y = w.yaw;
+  return !(leaving && d > 45);
+}
+function stepRabbit(r, dt) {
+  const dx = r.x - me.x, dz = r.z - me.z, scared = Math.hypot(dx, dz) < 7;
+  if (scared) { r.yaw = turnTo(r.yaw, Math.atan2(-dx, -dz), dt * 6); r.rest = 0; }
+  r.rest -= dt;
+  if (r.rest <= 0) {
+    const v = scared ? 5.6 : 1.6, x = r.x - Math.sin(r.yaw) * v * dt, z = r.z - Math.cos(r.yaw) * v * dt;
+    if (groundAt(x, z) > 1.3 && !inPond(x, z, 0.5)) { r.x = x; r.z = z; } else r.yaw += 2 + Math.random();
+    pushOut(r, 0.2);
+    r.hop += dt * (scared ? 15 : 9);
+    if (!scared && r.rest < -1.6) { r.rest = 1 + Math.random() * 4; r.yaw += (Math.random() - 0.5) * 3; }
+  } else r.hop = 0;
+  r.g.position.set(r.x, groundAt(r.x, r.z) + Math.abs(Math.sin(r.hop)) * 0.25, r.z); r.g.rotation.y = r.yaw;
+}
+
+const input = { x: 0, z: 0, run: false, jump: false, act: false };
+function step(dt) {
+  g.time += dt; cooldown -= dt;
+  if (day() >= NIGHTS) return finish('won');
+
+  // moving
+  const len = Math.min(1, Math.hypot(input.x, input.z)), running = input.run && len > 0.1;
+  if (len > 0.05 && !sleeping) {
+    const wading = groundAt(me.x, me.z) < (inPond(me.x, me.z) ? POND.y : 0) - 0.3;
+    const v = (running ? 7.4 : 4.7) * len * (wading ? 0.55 : 1) * dt, a = Math.atan2(input.x, input.z);
+    const mx = Math.sin(me.yaw + a) * v, mz = Math.cos(me.yaw + a) * v;
+    if (groundAt(me.x + mx, me.z) > -1.9) me.x += mx;
+    if (groundAt(me.x, me.z + mz) > -1.9) me.z += mz;
+    pushOut(me, 0.35);
+    bob += v * 1.9;
+  }
+  if (input.jump && me.grounded && !sleeping) { me.vy = 6; me.grounded = false; }
+  me.vy -= 17 * dt; me.y += me.vy * dt;
+  const floor = floorAt(me.x, me.z);
+  if (me.y <= floor || (me.grounded && me.y - floor < 0.5)) { me.y = floor; me.vy = 0; me.grounded = true; }
+
+  // body
+  const night = isNight();
+  cold = night && !nearFire(me.x, me.z, 8) && !shelters.some(s => Math.hypot(s.x - me.x, s.z - me.z) < 3);
+  g.hunger = Math.max(0, g.hunger - dt * (running ? 0.62 : 0.38));
+  g.thirst = Math.max(0, g.thirst - dt * (running ? 0.75 : 0.5));
+  const drain = (why, rate) => { g.health -= rate * dt; if (g.health <= 0) lastHit = why; };
+  if (g.hunger <= 0) drain('You starved.', 1.3);
+  if (g.thirst <= 0) drain('You ran out of water.', 1.6);
+  if (cold) drain('The cold got you.', 0.4);
+  if (g.health > 0 && g.hunger > 35 && g.thirst > 35 && !cold) g.health = Math.min(100, g.health + dt * 0.8);
+
+  // world
+  if (sleeping && !night) { sleeping = false; toast('Good morning'); }
+  for (const t of things) {
+    if (t.shake > 0 || t.fall) {
+      t.shake = Math.max(0, t.shake - dt);
+      if (t.fall) { t.fall += dt * 1.1; if (t.fall >= 1) { t.fall = 0; burst(t.x, t.y + 0.4, t.z, '#6fae48', 12); } }
+      place(t);
+    } else if (t.gone && t.kind === 'bush' && g.time > t.back) { t.gone = false; place(t); }
+  }
+  for (const f of fires) f.fuel = Math.max(0, f.fuel - dt);
+
+  // animals
+  if (night) {
+    if (g.night !== day()) { g.night = day(); g.killed = 0; spawnIn = 6; sound.howl(); toast('Night falls. Wolves are out'); }
+    spawnIn -= dt;
+    if (spawnIn <= 0 && wolves.length + g.killed < day() + 1) {
+      spawnIn = 5;
+      for (let i = 0; i < 30; i++) {
+        const a = Math.random() * 6.283, x = me.x + Math.cos(a) * 32, z = me.z + Math.sin(a) * 32;
+        if (groundAt(x, z) > 0.8 && !inPond(x, z)) { addWolf(x, z); if (Math.random() < 0.5) sound.howl(); break; }
+      }
+    }
+  } else if (rabbits.length < 9 && Math.random() < dt * 0.05) addRabbit();
+  for (let i = wolves.length; i--;) if (!stepWolf(wolves[i], dt)) { scene.remove(wolves[i].g); wolves.splice(i, 1); }
+  for (const r of rabbits) stepRabbit(r, dt);
+
+  target = findTarget();
+  if (input.act) act();
+  saveIn -= dt; if (saveIn < 0) { saveIn = 5; save(); }
+  if (g.health <= 0) finish('dead');
+}
+
+// ---------------------------------------------------------------- heads-up display
+const icon = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+$('slots').innerHTML = RECIPES.map((r, i) => `<button id="c-${r.id}"><kbd>${i + 1}</kbd>${icon(r.id)}<span>${r.name}</span><small>${Object.entries(r.cost).map(([k, n]) => n + icon(k)).join('')}</small></button>`).join('')
+  + `<button id="eat"><kbd>F</kbd>${icon('berry')}<span>Eat</span><small></small></button>`;
+$('bag').innerHTML = Object.keys(LABEL).map(k => `<span id="b-${k}" title="${LABEL[k]}">${icon(k)}<b>0</b></span>`).join('');
+const slotCost = Object.fromEntries(RECIPES.map(r => [r.id, $('c-' + r.id).querySelector('small')]));
+{
+  const at = p => { const a = Math.PI * (1 - p); return `${(58 + Math.cos(a) * 50).toFixed(1)} ${(58 - Math.sin(a) * 50).toFixed(1)}`; };
+  $('arcDay').setAttribute('d', `M${at(0)}A50 50 0 0 1 ${at(DUSK)}`); $('arcNight').setAttribute('d', `M${at(DUSK)}A50 50 0 0 1 ${at(1)}`);
+}
+const seen = {};             // the page is touched only when a value changes
+function show(key, value, apply) { if (seen[key] !== value) { seen[key] = value; apply(value); } }
+function hint() {
+  const b = g.bag, hit = touch ? 'press Act' : 'click', n = isNight(), fire = nearFire(me.x, me.z, 12);
+  if (cold) return 'You are freezing. Get next to a burning campfire';
+  if (g.thirst < 30) return 'Thirsty: drink from the pond in the middle of the island';
+  if (g.hunger < 30) return nextFood() ? `Hungry: ${touch ? 'tap Eat' : 'press F to eat'}` : 'Hungry: pick red berries, hunt rabbits or chop palms for coconuts';
+  if (n && fires.length && fire && shelters.length) return `Face the shelter and ${hit} to sleep`;
+  if (n) return fire ? 'Stay by the fire. Wolves will not come close to it' : 'Build a campfire now';
+  if (!g.axe) return b.wood < 3 ? `Face a tree and ${hit} to gather wood` : b.stone < 3 ? `Face a grey rock and ${hit} to gather stone` : `Craft the axe: ${touch ? 'tap it below' : 'press 1'}`;
+  if (phase() > 0.45 && !fire) return canPay(RECIPES[2].cost) ? `Night is close. Place a campfire: ${touch ? 'tap it below' : 'press 3'}` : 'Night is close. Gather 5 wood and 3 stone for a campfire';
+  if (b.raw) return 'Cook raw meat at a campfire before you eat it';
+  if (!g.spear) return 'Craft a spear next. Wolves are hard to fight without one';
+  if (!shelters.length) return 'Build a shelter so you can sleep through the night';
+  return '';
+}
+function drawHud() {
+  for (const k of ['health', 'hunger', 'thirst']) show(k, Math.ceil(g[k]), v => {
+    const el = $('s-' + k); el.querySelector('i').style.transform = `scaleX(${clamp(v, 0, 100) / 100})`; el.classList.toggle('low', v < 25);
+  });
+  show('phase', Math.round(phase() * 200), v => { const a = Math.PI * (1 - v / 200); $('hand').setAttribute('cx', 58 + Math.cos(a) * 50); $('hand').setAttribute('cy', 58 - Math.sin(a) * 50); });
+  show('day', (phase() > DUSK ? 'Night ' : 'Day ') + (day() + 1), v => { $('dayName').textContent = v; });
+  show('left', NIGHTS - day(), v => { $('nightsLeft').textContent = v === 1 ? 'last night' : `${v} nights left`; });
+  for (const k in g.bag) show('bag' + k, g.bag[k], v => { $('b-' + k).querySelector('b').textContent = v; $('b-' + k).classList.toggle('none', !v); });
+  for (const r of RECIPES) show('c' + r.id, g[r.id] === true ? 'own' : canPay(r.cost) ? 'ready' : 'wait', v => {
+    $('c-' + r.id).className = v;
+    slotCost[r.id].innerHTML = v === 'own' ? 'Owned' : Object.entries(r.cost).map(([k, n]) => n + icon(k)).join('');
+  });
+  const f = nextFood();
+  show('food', f ? f.id : '', v => { $('eat').className = v ? '' : 'wait'; $('eat').querySelector('use').setAttribute('href', '#i-' + (v || 'berry')); $('eat').querySelector('small').textContent = f ? `+${f.hunger} food` : 'No food'; });
+  show('prompt', sleeping ? '' : verb(target), v => { $('prompt').textContent = v; $('cross').classList.toggle('on', !!v); });
+  show('hint', hint(), v => { $('hint').textContent = v; $('hint').hidden = !v; });
+  show('cold', cold, v => { $('cold').style.opacity = v ? 1 : 0; });
+  show('sleep', sleeping, v => { $('sleep').style.opacity = v ? 0.88 : 0; });
+}
+
+// ---------------------------------------------------------------- menus
+function keysHelp() {
+  const rows = touch
+    ? [['Left thumb', 'Drag to walk, push far to run'], ['Right thumb', 'Drag to look around'], ['Act', 'Chop, mine, pick, drink, fight']]
+    : [['W A S D', 'Walk, with Shift to run and Space to jump'], ['Mouse', 'Look around'], ['Click or E', 'Chop, mine, pick, drink, fight'], ['1 to 4', 'Craft'], ['F', 'Eat']];
+  $('keys').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+}
+function menu(title, text, go, fresh) {
+  $('title').textContent = title; $('blurb').textContent = text; $('go').textContent = go; $('go').disabled = false;
+  $('fresh').hidden = !fresh; $('menu').hidden = false; $('hud').hidden = true; keysHelp();
+  $('keys').hidden = mode === 'won' || mode === 'dead';
+}
+function setTouch(v) { touch = v; document.body.classList.toggle('touch', v); }
+function release() { Object.assign(input, { x: 0, z: 0, run: false, jump: false, act: false }); keys.clear(); stick = look = null; $('stick').hidden = true; }
+function play() {
+  mode = 'play'; release(); $('menu').hidden = true; $('hud').hidden = false; document.activeElement?.blur();
+  startAudio(); lock();
+}
+function pause() {
+  if (mode !== 'play') return;
+  save(); mode = 'pause'; release(); document.exitPointerLock?.();
+  menu('Paused', `${seen.day || 'Day 1'}. Your game is saved in this browser.`, 'Resume', true);
+}
+function finish(how) {
+  mode = how; release(); store.set(SAVE, null); document.exitPointerLock?.(); sleeping = false;
+  for (const id of ['cold', 'sleep', 'hurt']) $(id).style.opacity = 0;
+  delete seen.cold; delete seen.sleep;
+  const n = Math.min(NIGHTS, day() + (phase() > 0.97 ? 1 : 0)), best = Math.max(n, +store.get('driftwood-best') || 0); store.set('driftwood-best', best);
+  if (how === 'won') {
+    boat.visible = true; sound.win();
+    menu('Rescued!', 'Five nights on the island, and the ship is here at sunrise. You made it home.', 'Play again');
+  } else menu('You did not make it', `${lastHit || 'The island won.'} You survived ${n} of ${NIGHTS} nights. Your best is ${best}.`, 'Try again');
+}
+$('go').onclick = () => {
+  if (mode === 'title') { const s = readSave(store.get(SAVE)); load(s); }
+  else if (mode !== 'pause') load();
+  play();
+};
+$('fresh').onclick = () => { load(); play(); };
+$('pause').onclick = pause;
+$('mute').onclick = () => toggleMute();
+function toggleMute() {
+  muted = !muted; store.set('driftwood-muted', muted ? '1' : '0'); if (master) master.gain.value = muted ? 0 : 0.5; showMute(); $('mute').blur();
+}
+function showMute() { $('mute').querySelector('use').setAttribute('href', muted ? '#i-mute' : '#i-sound'); }
+for (const r of RECIPES) $('c-' + r.id).onclick = e => { e.currentTarget.blur(); if (mode === 'play') craft(r); };
+$('eat').onclick = e => { e.currentTarget.blur(); if (mode === 'play') eat(); };
+
+// ---------------------------------------------------------------- input
+const keys = new Set(), view = $('view');
+let stick = null, look = null, locked = false;
+function lock() {
+  if (touch || !view.requestPointerLock) return;
+  // Where the browser refuses to capture the mouse, dragging still turns the camera.
+  try { view.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging works */ }
+}
+document.addEventListener('pointerlockchange', () => {
+  const was = locked; locked = document.pointerLockElement === view;
+  if (was && !locked) pause();
+});
+function turn(dx, dy, rate) { if (sleeping) return; me.yaw -= dx * rate; me.pitch = clamp(me.pitch - dy * rate, -1.45, 1.45); }
+document.addEventListener('mousemove', e => { if (locked && mode === 'play') turn(e.movementX, e.movementY, 0.0023); });
+function readKeys() {
+  if (stick) return;
+  const on = (...c) => c.some(k => keys.has(k)) ? 1 : 0;
+  input.x = on('KeyD') - on('KeyA'); input.z = on('KeyS', 'ArrowDown') - on('KeyW', 'ArrowUp'); input.run = !!on('ShiftLeft', 'ShiftRight');
+}
+addEventListener('keydown', e => {
+  if (mode !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^(Space|Arrow|Tab)/.test(e.code)) e.preventDefault();
+  if (!e.repeat) {
+    if (/^Digit[1-4]$/.test(e.code)) craft(RECIPES[e.code[5] - 1]);
+    if (e.code === 'KeyF') eat();
+    if (e.code === 'KeyM') toggleMute();
+    if (e.code === 'KeyE') input.act = true;
+    if (e.code === 'Space') input.jump = true;
+    if (e.code === 'Escape' || e.code === 'KeyP') return pause();
+  }
+  keys.add(e.code); readKeys();
+});
+addEventListener('keyup', e => {
+  keys.delete(e.code);
+  if (e.code === 'KeyE') input.act = false;
+  if (e.code === 'Space') input.jump = false;
+  readKeys();
+});
+view.addEventListener('contextmenu', e => e.preventDefault());
+view.addEventListener('pointerdown', e => {
+  if (mode !== 'play') return;
+  if (e.pointerType === 'mouse') {
+    if (touch) setTouch(false);
+    if (e.button) return;
+    input.act = true;
+    if (!locked) { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; view.setPointerCapture(e.pointerId); lock(); }
+    return;
+  }
+  if (!touch) setTouch(true);
+  view.setPointerCapture(e.pointerId);
+  if (e.clientX < innerWidth * 0.45 && !stick) {
+    stick = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    Object.assign($('stick').style, { left: e.clientX + 'px', top: e.clientY + 'px' }); $('stick').hidden = false; $('stick').firstElementChild.style.transform = '';
+  } else if (!look) look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+view.addEventListener('pointermove', e => {
+  if (stick && e.pointerId === stick.id) {
+    const dx = e.clientX - stick.x, dy = e.clientY - stick.y, d = Math.hypot(dx, dy), k = Math.min(1, 50 / (d || 1));
+    input.x = dx * k / 50; input.z = dy * k / 50; input.run = d > 62;
+    $('stick').firstElementChild.style.transform = `translate(${dx * k}px,${dy * k}px)`;
+  } else if (look && e.pointerId === look.id && !locked) {
+    turn(e.clientX - look.x, e.clientY - look.y, 0.005); look.x = e.clientX; look.y = e.clientY;
+  }
+});
+function lift(e) {
+  if (e.pointerType === 'mouse') input.act = false;
+  if (stick && e.pointerId === stick.id) { stick = null; input.x = input.z = 0; input.run = false; $('stick').hidden = true; }
+  if (look && e.pointerId === look.id) look = null;
+}
+for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, lift);
+for (const [id, key] of [['act', 'act'], ['jump', 'jump']]) {
+  $(id).addEventListener('pointerdown', () => { input[key] = true; });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) $(id).addEventListener(n, () => { input[key] = false; });
+  $(id).addEventListener('contextmenu', e => e.preventDefault());
+}
+addEventListener('blur', pause);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); audio?.suspend(); } else audio?.resume(); });
+
+// ---------------------------------------------------------------- drawing
+function resize() {
+  const w = innerWidth, h = innerHeight; if (!w || !h) return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.5 : 2)); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w < h ? 82 : 70; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+let clock = 0;
+function draw(dt) {
+  clock += dt; if (!calm) waves.value = clock;
+  clouds.rotation.y = clock * 0.004;
+  const playing = mode === 'play' || mode === 'pause';
+  hand.visible = playing && !sleeping;
+  if (playing) {
+    const sway = calm ? 0 : Math.sin(bob) * 0.05;
+    camera.position.set(me.x, me.y + 1.65 + sway, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
+    scene.fog.near = 40; scene.fog.far = 190;
+    swing = Math.max(0, swing - dt * 3.2);
+    const fight = target && (target.kind === 'wolf' || target.kind === 'rabbit'), item = g.spear && (fight || !g.axe) ? 'spear' : g.axe ? 'axe' : 'fist';
+    for (const k in held) held[k].visible = k === item;
+    const s = Math.sin((1 - swing) * Math.PI) * (swing > 0 ? 1 : 0), narrow = camera.aspect < 1 ? 0.2 : 0.36;
+    hand.position.set(narrow - s * 0.12, -0.27 + Math.sin(bob) * (calm ? 0 : 0.012), -0.62 - s * (item === 'axe' ? 0.1 : 0.32));
+    hand.rotation.set(item === 'axe' ? -s * 1.1 : 0, item === 'axe' ? 0.25 : 0.1, 0);
+    paintSky(phase(), me);
+  } else {                   // the island seen from the sea, behind the menu
+    const a = calm ? 1.1 : 1.1 + clock * 0.03, won = mode === 'won';
+    if (won) {
+      const z = START.z + 20; boat.position.set(START.x + 3, -0.1 + Math.sin(clock) * 0.08, z); boat.rotation.y = 0.9;
+      camera.position.set(START.x + 7, 3.4, z + 11); camera.lookAt(START.x - 1, 4.5, z - 10);
+    } else {
+      camera.position.set(Math.cos(a) * 118, 30, Math.sin(a) * 118);
+      camera.lookAt(0, 6, 0);
+      if (camera.aspect > 1) camera.rotateY(0.28);
+    }
+    scene.fog.near = 90; scene.fog.far = 430;
+    paintSky(mode === 'dead' ? 0.72 : won ? 0.03 : 0.575, V.set(0, 0, 0).clone());
+  }
+  const lit = fires.filter(f => f.fuel > 0).sort((p, q) => Math.hypot(p.x - me.x, p.z - me.z) - Math.hypot(q.x - me.x, q.z - me.z));
+  for (const f of fires) {
+    f.flame.visible = f.fuel > 0;
+    const k = Math.min(1, 0.45 + f.fuel / 40), fl = calm ? 0 : Math.sin(clock * 11 + f.x) * 0.1 + Math.sin(clock * 17) * 0.06;
+    f.flame.scale.set(k - fl * 0.5, k + fl, k - fl * 0.5); f.flame.rotation.y = calm ? 0 : clock * 1.5;
+  }
+  lamps.forEach((l, i) => {
+    const f = lit[i]; l.intensity = f ? (isNight() ? 15 : 4) * (1 + (calm ? 0 : Math.sin(clock * 13) * 0.1)) * Math.min(1, 0.4 + f.fuel / 40) : 0;
+    if (f) l.position.set(f.x, f.g.position.y + 1.3, f.z);
+  });
+  chips.forEach((c, i) => {
+    if (c.life > 0) { c.life -= dt; c.vy -= 12 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; }
+    chipMesh.setMatrixAt(i, M.compose(V.set(c.x, c.y, c.z), Q.setFromEuler(E.set(c.life * 9, c.life * 7, 0)), S.setScalar(c.life > 0 ? c.s : 0)));
+  });
+  chipMesh.instanceMatrix.needsUpdate = true;
+  if (mode === 'play') { hurtFlash = Math.max(0, hurtFlash - dt * 1.6); $('hurt').style.opacity = hurtFlash; drawHud(); }
+  if (audio) {
+    const shore = playing ? 1 - smooth(1, 6, groundAt(me.x, me.z)) : 0.5, fd = lit[0] && playing ? Math.hypot(lit[0].x - me.x, lit[0].z - me.z) : 99;
+    surf.gain.value = (0.04 + shore * 0.16) * (0.7 + Math.sin(clock * 0.8) * 0.3); crackle.gain.value = Math.max(0, 1 - fd / 10) * (Math.random() < 0.15 ? 0.1 : 0.015);
+  }
+  renderer.render(scene, camera);
+}
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  // Sleeping runs the same rules faster, in small steps.
+  for (let n = sleeping ? 8 : 1; n-- && mode === 'play';) step(dt);
+  draw(dt);
+}
+
+// ---------------------------------------------------------------- start
+function boot(kept) {
+  setTouch(touch); showMute(); resize();
+  const live = readSave(kept?.run); if (live) store.set(SAVE, JSON.stringify(live));
+  const s = readSave(store.get(SAVE)); load(s);
+  menu('Driftwood Island', $('blurb').textContent, s ? `Continue day ${day() + 1}` : 'Start surviving', !!s);
+  renderer.setAnimationLoop(frame);
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ run: mode === 'play' || mode === 'pause' ? pack() : null }));
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+
+// For automated checks and for tinkering in the browser console.
+window.game = { me, input, things, wolves, rabbits, fires, shelters, step, draw, craft, eat, act, load, play, pause, renderer, RECIPES, get g() { return g; }, get mode() { return mode; }, get target() { return target; }, get sleeping() { return sleeping; }, START, POND, DAY };
+</script>
+</body>
+</html>
