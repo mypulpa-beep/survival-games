@@ -10,12 +10,13 @@ Open `index.html` in a browser. There is nothing to install or build, but the fi
 |---|---|---|
 | Walk, run | WASD, hold Shift to run | Drag with the left thumb, push far to run |
 | Look | Mouse | Drag with the right thumb |
-| Chop, mine, pick, drink, fight | Click or E | Act |
+| Pick up, chop, mine, drink, fight | E | Act |
 | Jump | Space | Jump |
-| Craft axe, spear | 1, 2 | Tap the item |
+| Crafting menu | C, then arrow keys or WASD and E | Craft |
+| Hold an item from the eight slots | 1 to 8, or the mouse wheel | Tap the slot |
 | Build mode on, off | B | Build, Done |
 | In build mode: pick a plan | 1 to 7, or the mouse wheel | Tap it |
-| In build mode: build, turn, take down | Click, R, X | Build, Turn, Remove |
+| In build mode: build, turn, take down | E, R, X | Build, Turn, Remove |
 | Eat | F | Tap Eat |
 | Pause, mute | Esc or P, M | Buttons at the top right |
 
