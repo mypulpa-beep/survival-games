@@ -12,7 +12,10 @@ Open `index.html` in a browser. There is nothing to install or build, but the fi
 | Look | Mouse | Drag with the right thumb |
 | Chop, mine, pick, drink, fight | Click or E | Act |
 | Jump | Space | Jump |
-| Craft | 1 to 4 | Tap the item |
+| Craft axe, spear | 1, 2 | Tap the item |
+| Build mode on, off | B | Build, Done |
+| In build mode: pick a plan | 1 to 7, or the mouse wheel | Tap it |
+| In build mode: build, turn, take down | Click, R, X | Build, Turn, Remove |
 | Eat | F | Tap Eat |
 | Pause, mute | Esc or P, M | Buttons at the top right |
 
@@ -23,6 +26,9 @@ Open `index.html` in a browser. There is nothing to install or build, but the fi
 - Nights are cold and wolves come out, one more each night. A burning campfire keeps you warm and keeps wolves away.
 - Cook raw meat at a fire before you eat it.
 - With a fire burning next to a shelter, you can sleep until sunrise.
+- In build mode you hold a plan book and a hammer, and a see-through preview shows where the piece goes. Green means it fits, red means it does not.
+- Floors, walls, doors, roofs and fences snap together into houses. Walls, fences and closed doors stop wolves, and a roof keeps the cold out. Look up to roof the square you stand in.
+- Taking something down gives back about half of its materials.
 - The game saves itself in your browser every few seconds.
 
 ## Changing it
