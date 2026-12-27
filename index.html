@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Driftwood Island</title>
-<meta name="claude:search" content="A simple first-person 3D survival game played in the browser. You wash up on a low-poly island, gather branches and stones from the ground to craft real tools (axe, pickaxe, spear, knife, shovel, fishing rod, torch, bucket), then chop trees, mine rocks, dig, fish, hunt, open a build mode with a plan book and hammer to put up campfires, shelters and log houses, and hold off wolves for five nights until a rescue boat arrives. Works with mouse and keyboard or touch. Also called: castaway game, island survival, crafting game.">
+<meta name="claude:search" content="A simple first-person 3D survival game played in the browser. You wash up on a low-poly island, gather branches and stones from the ground to craft real tools (axe, pickaxe, spear, knife, shovel, fishing rod) and items (torch, bucket, shield, medicine), then chop trees, mine rocks, dig, fish, hunt, open a build mode with a plan book and hammer to put up campfires, shelters and log houses, and hold off wolves for five nights until a rescue boat arrives. Works with mouse and keyboard or touch. Also called: castaway game, island survival, crafting game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -148,6 +148,9 @@ svg{display:block}
   <symbol id="i-bucket" viewBox="0 0 24 24"><path d="M5 9C5 0 19 0 19 9" stroke="#d8e0e3" stroke-width="1.600" fill="none"/><path d="M3 9h18l-3 13H6z" fill="#b9763f"/><ellipse cx="12" cy="9" rx="9" ry="2.500" fill="#52c3f0"/><path d="M4.500 15h15" stroke="#7b4a26" stroke-width="2"/></symbol>
   <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2 12c4-7 11-7 15-1l5-4v10l-5-4c-4 6-11 6-15-1z" fill="#8fc6da"/><path d="M2 12c4 5 11 5 15 1-4 6-11 6-15-1z" fill="#e8f5f8"/><circle cx="7" cy="10.500" r="1.200" fill="#12313b"/></symbol>
   <symbol id="i-potato" viewBox="0 0 24 24"><path d="M4 14C3 7 10 3 16 5s7 9 3 13-14 3-15-4z" fill="#c99a5b"/><path d="M9 10h1m5 1h1m-5 5h1" stroke="#8a6230" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#94602f"/><circle cx="12" cy="12" r="7.500" fill="#c98a4f"/><path d="M12 4.500v15M7 7v10M17 7v10" stroke="#94602f"/><circle cx="12" cy="12" r="3" fill="#d8e0e3" stroke="#6b7a83"/></symbol>
+  <symbol id="i-medicine" viewBox="0 0 24 24"><path d="M9 2h6v4H9z" fill="#b9763f"/><path d="M7 6h10l2 4v12H5V10z" fill="#e8f5f0"/><path d="M12 11v8M8 15h8" stroke="#e8385c" stroke-width="3"/></symbol>
+  <symbol id="i-salad" viewBox="0 0 24 24"><circle cx="8" cy="9" r="4" fill="#e8385c"/><circle cx="13" cy="7" r="4" fill="#fffaf0"/><circle cx="17" cy="10" r="3.500" fill="#f2597a"/><path d="M2 11h20c0 6-4 10-10 10S2 17 2 11z" fill="#7a4a2a"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -182,7 +185,7 @@ svg{display:block}
   <header><h2>Crafting</h2><div id="have"></div><button id="shut" aria-label="Close crafting">X</button></header>
   <p id="craftkeys"></p>
   <h3>Tools</h3><div class="list" id="l-tools"></div>
-  <h3>Things to build</h3><div class="list" id="l-build"></div>
+  <h3>Other items</h3><div class="list" id="l-items"></div>
 </div></div>
 
 <div id="menu"><div>
@@ -226,8 +229,13 @@ const TOOLS = [
   { id: 'knife', name: 'Knife', info: 'Twice the meat from animals', cost: { wood: 1, stone: 2 } },
   { id: 'shovel', name: 'Shovel', info: 'Dig up wild potatoes and stones', cost: { wood: 3, stone: 2 } },
   { id: 'rod', name: 'Fishing rod', info: 'Catch fish in the pond or the sea', cost: { wood: 4, stone: 1 } },
-  { id: 'torch', name: 'Torch', info: 'Light and warmth in your hand for 2 minutes', cost: { wood: 2 } },
-  { id: 'bucket', name: 'Bucket', info: 'Carry 4 drinks of water with you', cost: { wood: 5 } },
+  { id: 'torch', item: true, name: 'Torch', info: 'Light and warmth in your hand for 2 minutes', cost: { wood: 2 } },
+  { id: 'bucket', item: true, name: 'Bucket', info: 'Carry 4 drinks of water with you', cost: { wood: 5 } },
+  { id: 'shield', item: true, name: 'Shield', info: 'Wolf bites hurt half as much while you own it', cost: { wood: 6, stone: 2 } },
+];
+const MIXES = [             // used up when you eat them, so you can make many
+  { id: 'medicine', item: true, name: 'Medicine', info: 'Gives back 40 health', cost: { berry: 3, wood: 1 } },
+  { id: 'salad', item: true, name: 'Fruit salad', info: 'A big meal with plenty of water', cost: { berry: 3, coconut: 1 } },
 ];
 const TORCH_TIME = 120, BUCKET_SIZE = 4;
 const PLANS = [             // what build mode offers; 'on' says how it lines up
@@ -248,11 +256,13 @@ const FOODS = [             // eaten in this order
   { id: 'berry', name: 'berries', hunger: 9, thirst: 5, health: 0 },
   { id: 'potato', name: 'a wild potato', hunger: 9, thirst: 0, health: 0 },
   { id: 'fish', name: 'raw fish', hunger: 11, thirst: 0, health: -4 },
+  { id: 'salad', name: 'fruit salad', hunger: 45, thirst: 45, health: 0 },
+  { id: 'medicine', name: 'medicine', hunger: 0, thirst: 0, health: 40 },   // only when you hold it
   { id: 'raw', name: 'raw meat', hunger: 14, thirst: 0, health: -6 },
 ];
 const SLOTS = 8;             // more than eight kinds of things stay in your bag
 const RAW = ['raw', 'fish', 'potato'];   // what a campfire can cook
-const LABEL = { axe: 'axe', pickaxe: 'pickaxe', spear: 'spear', knife: 'knife', shovel: 'shovel', rod: 'fishing rod', torch: 'torch', bucket: 'bucket', wood: 'wood', stone: 'stone', berry: 'berries', coconut: 'coconut', raw: 'raw meat', cooked: 'cooked food', fish: 'raw fish', potato: 'wild potatoes' };
+const LABEL = { axe: 'axe', pickaxe: 'pickaxe', spear: 'spear', knife: 'knife', shovel: 'shovel', rod: 'fishing rod', torch: 'torch', bucket: 'bucket', shield: 'shield', medicine: 'medicine', salad: 'fruit salad', wood: 'wood', stone: 'stone', berry: 'berries', coconut: 'coconut', raw: 'raw meat', cooked: 'cooked food', fish: 'raw fish', potato: 'wild potatoes' };
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let touch = matchMedia('(pointer:coarse)').matches;
@@ -756,9 +766,12 @@ const TOOL_GEO = {
     rod: [[tube(0.016, 0.024, 0.8), wood, [0, 0.22, -0.28], [-0.9, 0, 0]], [tube(0.007, 0.015, 0.8), '#b9763f', [0, 0.72, -0.9], [-0.9, 0, 0]], [tube(0.05, 0.05, 0.05, 8), steel, [0.04, 0.05, -0.08], [0, 0, Math.PI / 2]]],
     torch: [[tube(0.026, 0.022, 0.5), wood, [0, 0.14, -0.05], [-0.15, 0, 0]], [tube(0.05, 0.04, 0.12), '#4a3423', [0, 0.4, -0.09], [-0.15, 0, 0]]],
     bucket: [[tube(0.15, 0.11, 0.24, 9), '#b9763f', [0, -0.1, -0.1]], [tube(0.155, 0.15, 0.03, 9), steel, [0, 0.0, -0.1]], [tube(0.13, 0.13, 0.01, 9), '#2d5966', [0, 0.021, -0.1]], [box(0.02, 0.13, 0.02), steel, [-0.14, 0.07, -0.1], [0, 0, -0.5]], [box(0.02, 0.13, 0.02), steel, [0.14, 0.07, -0.1], [0, 0, 0.5]], [box(0.2, 0.02, 0.02), steel, [0, 0.13, -0.1]]],
+    shield: [[tube(0.24, 0.24, 0.05, 9), '#94602f', [0, 0.14, -0.14], [Math.PI / 2, 0, 0]], [tube(0.2, 0.2, 0.05, 9), '#c98a4f', [0, 0.14, -0.157], [Math.PI / 2, 0, 0]], [lump(0.07, 1, 0, 1), steel, [0, 0.14, -0.18]], [box(0.05, 0.4, 0.02), '#80583a', [0, 0.14, -0.11]]],
+    medicine: [[tube(0.07, 0.08, 0.17, 7), '#e8f5f0', [0, 0.1, -0.03]], [tube(0.04, 0.04, 0.06, 7), wood, [0, 0.21, -0.03]], [box(0.1, 0.03, 0.17), '#e8385c', [0, 0.1, -0.03]], [box(0.03, 0.1, 0.17), '#e8385c', [0, 0.1, -0.03]]],
+    salad: [[tube(0.17, 0.09, 0.12, 9), '#7a4a2a', [0, 0.07, -0.05]], ...[-0.08, 0, 0.08].map((x, i) => [lump(0.065, 1, 0, i), ['#e8385c', '#fffaf0', '#ff6b86'][i], [x, 0.15, -0.05 + (i % 2) * -0.06]]), [lump(0.06, 1, 0, 4), '#fffaf0', [0.04, 0.15, 0.03]]],
   });
   for (const k in items) held[k] = mesh(build([...items[k], ...fist]), false);
-  for (const t of TOOLS) if (items[t.id]) TOOL_GEO[t.id] = build(items[t.id]);
+  for (const t of [...TOOLS, ...MIXES]) if (items[t.id]) TOOL_GEO[t.id] = build(items[t.id]);
 }
 const torchFlame = mesh(build([[cone(0.09, 0.26, 6), '#ff7a2f', [0, 0.13, 0]], [cone(0.055, 0.17, 5), '#ffe27a', [0, 0.1, 0.045]]]), false, flameMat);
 torchFlame.position.set(0, 0.45, -0.1); held.torch.add(torchFlame);
@@ -875,7 +888,7 @@ let building = false, pick = 0, flip = 0, spot = null, making = null, line = nul
 const holes = [];
 const newRun = () => ({
   time: DAY * 0.05, health: 100, hunger: 85, thirst: 80, ...Object.fromEntries(TOOLS.map(t => [t.id, false])), torchLeft: 0, water: 0, night: -1, killed: 0,
-  bag: { wood: 0, stone: 0, berry: 0, coconut: 0, raw: 0, cooked: 0, fish: 0, potato: 0 },
+  bag: { wood: 0, stone: 0, berry: 0, coconut: 0, raw: 0, cooked: 0, fish: 0, potato: 0, medicine: 0, salad: 0 },
   slots: Array(SLOTS).fill(null), sel: 0,
 });
 const phase = () => (g.time % DAY) / DAY;
@@ -943,7 +956,7 @@ function craft(r) {
   if (sleeping || making || g[r.id]) return;
   if (!canPay(r.cost)) { toast(`Needs ${lacking(r.cost)}`); sound.no(); return; }
   if (building) setBuild(false);
-  g[r.id] = true; pay(r.cost); if (r.id === 'torch') g.torchLeft = TORCH_TIME; sortSlots(); reachFor(r.id); making = { r, t: 0, hits: 0 };
+  pay(r.cost); if (isTool(r.id)) g[r.id] = true; else g.bag[r.id]++; if (r.id === 'torch') g.torchLeft = TORCH_TIME; sortSlots(); reachFor(r.id); making = { r, t: 0, hits: 0 };
 }
 
 // ---- build mode
@@ -1045,7 +1058,7 @@ function select(i) {
 function reachFor(...ids) { const id = ids.find(owns); if (id) hold(id); }
 // Puts something in your hand. If it was in the bag, it swaps places with what you held.
 function hold(id) { const i = g.slots.indexOf(id); if (i >= 0) g.sel = i; else g.slots[g.sel] = id; }
-const nextFood = () => FOODS.find(f => f.id === inHand() && g.bag[f.id] > 0) || FOODS.find(f => g.bag[f.id] > 0);
+const nextFood = () => FOODS.find(f => f.id === inHand() && g.bag[f.id] > 0) || FOODS.find(f => f.id !== 'medicine' && g.bag[f.id] > 0);
 function sip() {
   if (g.thirst > 97) { toast('Not thirsty'); return; }
   g.water--; g.thirst = Math.min(100, g.thirst + 25); toast(`Drank from the bucket, ${g.water} left`); sound.drink();
@@ -1055,10 +1068,11 @@ function eat() {
   const f = nextFood();
   if (sleeping) return;
   if (!f) { toast('Nothing to eat'); sound.no(); return; }
-  if (g.hunger > 97 && (!f.thirst || g.thirst > 97)) { toast('You are full'); return; }
+  if (f.id === 'medicine') { if (g.health > 97) { toast('You are healthy'); return; } }
+  else if (g.hunger > 97 && (!f.thirst || g.thirst > 97)) { toast('You are full'); return; }
   g.bag[f.id]--; g.hunger = Math.min(100, g.hunger + f.hunger); g.thirst = Math.min(100, g.thirst + f.thirst);
   g.health = Math.min(100, g.health + f.health); if (f.health < 0) lastHit = 'Raw meat was one bite too many.';
-  toast(`Ate ${f.name}`); sound.eat();
+  toast(`${f.id === 'medicine' ? 'Took' : 'Ate'} ${f.name}`); sound.eat();
 }
 
 function findTarget() {
@@ -1222,7 +1236,7 @@ function stepWolf(w, dt) {
   for (const o of wolves) if (o !== w && !o.dead) { const a = w.x - o.x, b = w.z - o.z, q = Math.hypot(a, b); if (q < 1.3 && q > 0.01) { w.x += a / q * dt * 2; w.z += b / q * dt * 2; } }
   pushOut(w, 0.4);
   w.bite -= dt; w.lunge = Math.max(0, w.lunge - dt * 4);
-  if (!leaving && d < 1.9 && w.bite <= 0 && !nearFire(me.x, me.z, 3) && clearLine(w, me)) { w.bite = 1.7; w.lunge = 1; hurt(9, 'The wolves got you.'); }
+  if (!leaving && d < 1.9 && w.bite <= 0 && !nearFire(me.x, me.z, 3) && clearLine(w, me)) { w.bite = 1.7; w.lunge = 1; hurt(g.shield ? 4.5 : 9, 'The wolves got you.'); }
   if (w.push <= 0) w.yaw = turnTo(w.yaw, Math.atan2(-vx, -vz), dt * 7);
   w.step += speed * dt * 2.6;
   w.legs.forEach((l, i) => { l.rotation.x = Math.sin(w.step + (i === 0 || i === 3 ? 0 : Math.PI)) * Math.min(0.7, speed * 0.2); });
@@ -1318,7 +1332,7 @@ const icon = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const price = r => Object.entries(r.cost).map(([k, n]) => n + icon(k)).join('');
 const slot = (id, key, pic, name, small) => `<button id="${id}"><kbd>${key}</kbd>${icon(pic)}<span>${name}</span><small>${small}</small></button>`;
 const pill = (id, key, name) => `<button id="${id}"><kbd>${key}</kbd>${icon(id === 'eat' ? 'cooked' : id)}${name}</button>`;
-$('do').innerHTML = pill('craft', 'C', 'Craft') + pill('build', 'B', 'Build') + pill('eat', 'F', 'Eat');
+$('do').innerHTML = pill('craft', 'Tab', 'Craft') + pill('build', 'B', 'Build') + pill('eat', 'F', 'Eat');
 $('slots').innerHTML = Array.from({ length: SLOTS }, (_, i) => `<button class="slot" id="slot${i}"></button>`).join('');
 $('plans').innerHTML = PLANS.map((r, i) => slot('p-' + r.id, r.id === 'remove' ? 'X' : i + 1, r.id, r.name, price(r))).join('') + slot('done', 'B', 'done', 'Done', '');
 $('bag').innerHTML = ['wood', 'stone'].map(k => `<span id="b-${k}" title="${LABEL[k]}">${icon(k)}<b>0</b></span>`).join('');
@@ -1329,18 +1343,18 @@ $('bag').innerHTML = ['wood', 'stone'].map(k => `<span id="b-${k}" title="${LABE
 const seen = {};             // the page is touched only when a value changes
 function show(key, value, apply) { if (seen[key] !== value) { seen[key] = value; apply(value); } }
 function hint() {
-  const b = g.bag, hit = touch ? 'press Act' : 'press E', n = isNight(), fire = nearFire(me.x, me.z, 12), plans = touch ? 'tap Build' : 'press B';
-  if (building) return touch ? 'Pick a plan, aim, then press Build. Turn rotates it' : 'Pick a plan with 1 to 7 or the wheel, aim, then press E. R turns it, B closes the book';
+  const b = g.bag, hit = touch ? 'press Act' : 'click', n = isNight(), fire = nearFire(me.x, me.z, 12), plans = touch ? 'tap Build' : 'press B';
+  if (building) return touch ? 'Pick a plan, aim, then press Build. Turn rotates it' : 'Pick a plan with 1 to 7 or the wheel, aim, then click. R turns it, B closes the book';
   if (cold) return 'You are freezing. Get next to a burning campfire';
   if (g.thirst < 30) return 'Thirsty: drink from the pond in the middle of the island';
   if (g.hunger < 30) return nextFood() ? `Hungry: ${touch ? 'tap Eat' : 'press F to eat'}` : 'Hungry: pick red berries, hunt, fish, dig for potatoes, or chop palms for coconuts';
   if (n && fires.length && fire && shelters.length) return `Face the shelter and ${hit} to sleep`;
   if (n) return fire ? 'Stay by the fire. Wolves will not come close to it' : `Build a campfire now: ${plans}`;
-  if (!g.axe) return b.wood < 3 ? `Look for branches on the ground and ${hit} to pick them up` : b.stone < 3 ? `Now pick up small stones from the ground: face one and ${hit}` : `You can make an axe: ${touch ? 'tap Craft' : 'press C to open crafting'}`;
+  if (!g.axe) return b.wood < 3 ? `Look for branches on the ground and ${hit} to pick them up` : b.stone < 3 ? `Now pick up small stones from the ground: face one and ${hit}` : `You can make an axe: ${touch ? 'tap Craft' : 'press Tab to open crafting'}`;
   if (line) return `Wait for the splash, then ${hit} fast`;
-  if (!g.pickaxe && phase() < 0.45) return canPay(TOOLS[1].cost) ? `Make a pickaxe for the big rocks: ${touch ? 'tap Craft' : 'press C'}` : 'Gather 3 wood and 3 stone for a pickaxe. Small stones lie on the ground';
+  if (!g.pickaxe && phase() < 0.45) return canPay(TOOLS[1].cost) ? `Make a pickaxe for the big rocks: ${touch ? 'tap Craft' : 'press Tab'}` : 'Gather 3 wood and 3 stone for a pickaxe. Small stones lie on the ground';
   if (phase() > 0.45 && !fire) return canPay(planOf('fire').cost) ? `Night is close. Build a campfire: ${plans}` : 'Night is close. Gather 5 wood and 3 stone for a campfire';
-  if (!g.spear) return `Craft a spear next: ${touch ? 'tap Craft' : 'press C'}. It needs 4 wood and 2 stone`;
+  if (!g.spear) return `Craft a spear next: ${touch ? 'tap Craft' : 'press Tab'}. It needs 4 wood and 2 stone`;
   if (b.raw || b.fish) return 'Cook raw meat and fish at a campfire before you eat them';
   if (!shelters.length) return `Build a shelter so you can sleep through the night: ${plans}`;
   if (!pieces.length) return `Build a log house with walls, a door and a roof: ${plans}`;
@@ -1378,7 +1392,7 @@ function drawHud() {
 function keysHelp() {
   const rows = touch
     ? [['Left thumb', 'Drag to walk, push far to run'], ['Right thumb', 'Drag to look around'], ['Act', 'Pick up, chop, mine, drink, fight'], ['Craft, Build', 'Make tools, or put up a house']]
-    : [['W A S D', 'Walk, with Shift to run and Space to jump'], ['Mouse', 'Look around'], ['E', 'Pick up, chop, mine, drink, fight, build'], ['C', 'Crafting menu'], ['B', 'Build mode'], ['1 to 8', 'Hold the item in that slot'], ['F', 'Eat']];
+    : [['W A S D', 'Walk, with Shift to run and Space to jump'], ['Mouse', 'Look around'], ['Click', 'Pick up, chop, mine, drink, fight, build'], ['Tab', 'Crafting menu'], ['B', 'Build mode: campfire, shelter, house'], ['1 to 8', 'Hold the item in that slot'], ['F', 'Eat']];
   $('keys').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 }
 function menu(title, text, go, fresh) {
@@ -1422,18 +1436,18 @@ function showMute() { $('mute').querySelector('use').setAttribute('href', muted 
 const press = (id, run) => { $(id).onclick = e => { e.currentTarget.blur(); if (mode === 'play') run(); }; };
 for (let i = 0; i < SLOTS; i++) press('slot' + i, () => { if (g.sel === i && FOODS.some(f => f.id === inHand())) eat(); else select(i); });
 press('craft', openCraft);
-const ENTRIES = [...TOOLS, ...PLANS.filter(p => p.id !== 'remove')];
+const ENTRIES = [...TOOLS, ...MIXES];     // buildings are in build mode
 function openCraft() {
   if (mode !== 'play' || sleeping || making) return;
   if (building) setBuild(false);
   mode = 'craft'; release(); letGo = locked; document.exitPointerLock?.(); sound.page();     // the island waits while you choose
-  $('craftkeys').textContent = touch ? 'Tap what you want to make.' : 'Arrow keys or W A S D to choose, E to make it, C to close.';
-  $('have').innerHTML = ['wood', 'stone'].map(k => `<span>${icon(k)}${g.bag[k]}</span>`).join('');
+  $('craftkeys').textContent = touch ? 'Tap what you want to make.' : 'Click what you want to make, or use the arrow keys and Enter. Tab closes this.';
+  $('have').innerHTML = ['wood', 'stone', 'berry', 'coconut'].map(k => `<span>${icon(k)}${g.bag[k]}</span>`).join('');
   const row = r => {
     const own = g[r.id] === true, can = canPay(r.cost), cost = Object.entries(r.cost).map(([k, n]) => `${n} ${LABEL[k]}`).join(', ');
     return `<button id="m-${r.id}" class="${own ? 'own' : can ? 'can' : ''}">${icon(r.id)}<b>${r.name}</b><span>${r.info}</span><small>${own ? 'You have this. Choose it to hold it' : can ? cost : `${cost}. Needs ${lacking(r.cost)}`}</small></button>`;
   };
-  $('l-tools').innerHTML = TOOLS.map(row).join(''); $('l-build').innerHTML = ENTRIES.slice(TOOLS.length).map(row).join('');
+  $('l-tools').innerHTML = ENTRIES.filter(r => !r.item).map(row).join(''); $('l-items').innerHTML = ENTRIES.filter(r => r.item).map(row).join('');
   for (const r of ENTRIES) $('m-' + r.id).onclick = () => make(r);
   $('craftbox').hidden = false;
   $('m-' + (ENTRIES.find(r => g[r.id] !== true && canPay(r.cost)) || ENTRIES[0]).id).focus();
@@ -1445,8 +1459,7 @@ function closeCraft() {
 function make(r) {
   if (g[r.id] === true) { closeCraft(); hold(r.id); sound.page(); return; }
   if (!canPay(r.cost)) { sound.no(); return; }
-  closeCraft();
-  if (TOOLS.includes(r)) craft(r); else { setBuild(true); choose(PLANS.indexOf(r)); }
+  closeCraft(); craft(r);
 }
 $('shut').onclick = closeCraft;
 function craftKey(e) {
@@ -1459,9 +1472,10 @@ function craftKey(e) {
     const next = all.filter(b => (b.getBoundingClientRect().top - c.top) * down > 5).sort((p, q) => far(p) - far(q))[0];
     if (next) next.focus();
   }
-  else if (e.repeat) return;
-  else if (e.code === 'KeyE') { make(ENTRIES[at]); }
-  else if (e.code === 'KeyC' || e.code === 'Escape') { e.preventDefault(); closeCraft(); }
+  if (e.code === 'Tab') e.preventDefault();
+  if (side || down || e.repeat) return;
+  if (e.code === 'KeyE') { make(ENTRIES[at]); }
+  else if (e.code === 'Tab' || e.code === 'Escape') { e.preventDefault(); closeCraft(); }
 }
 PLANS.forEach((r, i) => press('p-' + r.id, () => choose(i)));
 press('build', () => setBuild(true)); press('done', () => setBuild(false));
@@ -1494,7 +1508,7 @@ addEventListener('keydown', e => {
   if (/^(Space|Arrow|Tab)/.test(e.code)) e.preventDefault();
   if (!e.repeat) {
     if (/^Digit[1-8]$/.test(e.code)) { const n = e.code[5] - 1; if (!building) select(n); else if (n < 7) choose(n); }
-    if (e.code === 'KeyC') { e.preventDefault(); return openCraft(); }
+    if (e.code === 'Tab') return openCraft();
     if (e.code === 'KeyB') setBuild(!building);
     if (e.code === 'KeyR' && building) { flip++; sound.page(); }
     if (e.code === 'KeyX' && building) choose(PLANS.length - 1);
@@ -1519,7 +1533,8 @@ view.addEventListener('pointerdown', e => {
   if (mode !== 'play') return;
   if (e.pointerType === 'mouse') {
     if (touch) setTouch(false);
-    if (e.button) return;   // the mouse only looks around; E does the work
+    if (e.button) return;
+    input.act = true; input.tap = 0.4;
     if (!locked) { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; view.setPointerCapture(e.pointerId); lock(); }
     return;
   }
@@ -1540,6 +1555,7 @@ view.addEventListener('pointermove', e => {
   }
 });
 function lift(e) {
+  if (e.pointerType === 'mouse') input.act = false;
   if (stick && e.pointerId === stick.id) { stick = null; input.x = input.z = 0; input.run = false; $('stick').hidden = true; }
   if (look && e.pointerId === look.id) look = null;
 }
