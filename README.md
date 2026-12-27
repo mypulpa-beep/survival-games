@@ -24,9 +24,12 @@ Open `index.html` in a browser. There is nothing to install or build, but the fi
 
 - Food and water run down all the time, and faster while you run. At zero you lose health.
 - Start by picking up branches and small stones from the ground. They come back after a day.
-- Trees and big rocks need an axe, which costs 3 wood and 3 stone. Trees give wood, rocks give stone, bushes give berries that grow back, palms also give coconuts, and the pond gives fresh water.
+- Trees need an axe and big rocks need a pickaxe. Each costs 3 wood and 3 stone. Trees give wood, rocks give stone, bushes give berries that grow back, palms also give coconuts, and the pond gives fresh water.
 - Nights are cold and wolves come out, one more each night. A burning campfire keeps you warm and keeps wolves away.
-- Cook raw meat at a fire before you eat it.
+- Other tools: a spear for wolves, a knife for twice the meat, a shovel to dig up potatoes and stones, a fishing rod for the pond or the sea, a torch for light and warmth, and a bucket that carries four drinks.
+- Hold the shovel, fishing rod, torch or bucket to use it. The axe, pickaxe and spear come to hand by themselves.
+- Eight kinds of things fit in the slots. The rest stay in your bag, and choosing a tool you own in the craft menu puts it in your hand.
+- Cook raw meat and fish at a fire before you eat it.
 - With a fire burning next to a shelter, you can sleep until sunrise.
 - In build mode you hold a plan book and a hammer, and a see-through preview shows where the piece goes. Green means it fits, red means it does not.
 - Floors, walls, doors, roofs and fences snap together into houses. Walls, fences and closed doors stop wolves, and a roof keeps the cold out. Look up to roof the square you stand in.

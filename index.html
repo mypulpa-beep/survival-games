@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Driftwood Island</title>
-<meta name="claude:search" content="A simple first-person 3D survival game played in the browser. You wash up on a low-poly island, gather branches and stones from the ground to craft an axe, then chop trees and mine rocks, pick berries, hunt rabbits, craft a spear, open a build mode with a plan book and hammer to put up campfires, shelters and log houses, and hold off wolves for five nights until a rescue boat arrives. Works with mouse and keyboard or touch. Also called: castaway game, island survival, crafting game.">
+<meta name="claude:search" content="A simple first-person 3D survival game played in the browser. You wash up on a low-poly island, gather branches and stones from the ground to craft real tools (axe, pickaxe, spear, knife, shovel, fishing rod, torch, bucket), then chop trees, mine rocks, dig, fish, hunt, open a build mode with a plan book and hammer to put up campfires, shelters and log houses, and hold off wolves for five nights until a rescue boat arrives. Works with mouse and keyboard or touch. Also called: castaway game, island survival, crafting game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -71,6 +71,7 @@ svg{display:block}
 #have{display:flex;gap:14px;font-weight:800}#have span{display:flex;gap:5px;align-items:center}#have svg{width:24px;height:24px}
 #shut{width:44px;height:44px;border-radius:50%;background:#0d3b46;font:400 20px var(--display)}
 .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:900px){#craftbox>div{width:min(1040px,100%)}.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .list button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;background:#0d3b46;line-height:1.3}
 .list button>svg{width:46px;height:46px;grid-row:span 3}
 .list b{font:400 19px/1.2 var(--display)}.list span{font-size:14px}
@@ -139,6 +140,14 @@ svg{display:block}
   <symbol id="i-remove" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="#ff7a5c" stroke-width="4" stroke-linecap="round"/></symbol>
   <symbol id="i-done" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6" stroke="#8fd46a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
   <symbol id="i-craft" viewBox="0 0 24 24"><path d="M2 9h20v4H2z" fill="#d9a066"/><path d="M4 13h3v9H4zM17 13h3v9h-3z" fill="#94602f"/><path d="M8 8 15 2" stroke="#c98a4f" stroke-width="2.500" stroke-linecap="round"/><path d="m13 1 5 4-2 2-5-4z" fill="#d8e0e3"/></symbol>
+  <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M6 22 14 7" stroke="#b9763f" stroke-width="3" stroke-linecap="round"/><path d="M3 7c5-5 12-5 18 3-5-3-9-4-18-3z" fill="#d8e0e3" stroke="#6b7a83"/></symbol>
+  <symbol id="i-knife" viewBox="0 0 24 24"><path d="m4 20 6-6" stroke="#b9763f" stroke-width="4.500" stroke-linecap="round"/><path d="M9 12 20 2c1 6-2 11-8 13z" fill="#d8e0e3" stroke="#6b7a83"/></symbol>
+  <symbol id="i-shovel" viewBox="0 0 24 24"><path d="m4 4 10 10M2 6l4-4" stroke="#b9763f" stroke-width="3" stroke-linecap="round"/><path d="m11 15 4-4 6 4c1 4-1 6-5 6z" fill="#d8e0e3" stroke="#6b7a83"/></symbol>
+  <symbol id="i-rod" viewBox="0 0 24 24"><path d="M3 21 17 3" stroke="#b9763f" stroke-width="2.600" stroke-linecap="round"/><path d="M17 3c4 3 4 7 3 13" stroke="#eaf6f8" stroke-width="1.300" fill="none"/><circle cx="20" cy="17.500" r="2.500" fill="#ff5a4a"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M12 22V11" stroke="#b9763f" stroke-width="3.500" stroke-linecap="round"/><path d="M12 1c1 3 5 5 5 8a5 5 0 0 1-10 0c0-3 3-4 5-8z" fill="#ff9a3c"/><path d="M12 6c1 2 2 2 2 4a2 2 0 0 1-4 0c0-2 1-2 2-4z" fill="#ffe27a"/></symbol>
+  <symbol id="i-bucket" viewBox="0 0 24 24"><path d="M5 9C5 0 19 0 19 9" stroke="#d8e0e3" stroke-width="1.600" fill="none"/><path d="M3 9h18l-3 13H6z" fill="#b9763f"/><ellipse cx="12" cy="9" rx="9" ry="2.500" fill="#52c3f0"/><path d="M4.500 15h15" stroke="#7b4a26" stroke-width="2"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2 12c4-7 11-7 15-1l5-4v10l-5-4c-4 6-11 6-15-1z" fill="#8fc6da"/><path d="M2 12c4 5 11 5 15 1-4 6-11 6-15-1z" fill="#e8f5f8"/><circle cx="7" cy="10.500" r="1.200" fill="#12313b"/></symbol>
+  <symbol id="i-potato" viewBox="0 0 24 24"><path d="M4 14C3 7 10 3 16 5s7 9 3 13-14 3-15-4z" fill="#c99a5b"/><path d="M9 10h1m5 1h1m-5 5h1" stroke="#8a6230" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -211,9 +220,16 @@ const DUSK = 0.64;          // the part of the day when night begins
 const NIGHTS = 5;           // nights to survive
 const FIRE_SAFE = 7;        // wolves keep this far from a burning fire
 const TOOLS = [
-  { id: 'axe', name: 'Axe', info: 'Chop trees and mine big rocks', cost: { wood: 3, stone: 3 } },
+  { id: 'axe', name: 'Axe', info: 'Chop trees for wood', cost: { wood: 3, stone: 3 } },
+  { id: 'pickaxe', name: 'Pickaxe', info: 'Mine big rocks for stone', cost: { wood: 3, stone: 3 } },
   { id: 'spear', name: 'Spear', info: 'Hit wolves harder and from further away', cost: { wood: 4, stone: 2 } },
+  { id: 'knife', name: 'Knife', info: 'Twice the meat from animals', cost: { wood: 1, stone: 2 } },
+  { id: 'shovel', name: 'Shovel', info: 'Dig up wild potatoes and stones', cost: { wood: 3, stone: 2 } },
+  { id: 'rod', name: 'Fishing rod', info: 'Catch fish in the pond or the sea', cost: { wood: 4, stone: 1 } },
+  { id: 'torch', name: 'Torch', info: 'Light and warmth in your hand for 2 minutes', cost: { wood: 2 } },
+  { id: 'bucket', name: 'Bucket', info: 'Carry 4 drinks of water with you', cost: { wood: 5 } },
 ];
+const TORCH_TIME = 120, BUCKET_SIZE = 4;
 const PLANS = [             // what build mode offers; 'on' says how it lines up
   { id: 'fire', name: 'Campfire', info: 'Warmth, cooking, and no wolves nearby', on: 'free', cost: { wood: 5, stone: 3 } },
   { id: 'shelter', name: 'Shelter', info: 'Sleep until sunrise beside a fire', on: 'free', cost: { wood: 12, stone: 4 } },
@@ -227,13 +243,16 @@ const PLANS = [             // what build mode offers; 'on' says how it lines up
 const GRID = 3;             // size of one house square in metres
 const WALL = 2.4;           // wall height
 const FOODS = [             // eaten in this order
-  { id: 'cooked', name: 'cooked meat', hunger: 40, thirst: 0, health: 8 },
+  { id: 'cooked', name: 'cooked food', hunger: 40, thirst: 0, health: 8 },
   { id: 'coconut', name: 'a coconut', hunger: 14, thirst: 22, health: 0 },
   { id: 'berry', name: 'berries', hunger: 9, thirst: 5, health: 0 },
+  { id: 'potato', name: 'a wild potato', hunger: 9, thirst: 0, health: 0 },
+  { id: 'fish', name: 'raw fish', hunger: 11, thirst: 0, health: -4 },
   { id: 'raw', name: 'raw meat', hunger: 14, thirst: 0, health: -6 },
 ];
-const SLOTS = 8;             // one for each kind of thing you can carry
-const LABEL = { axe: 'axe', spear: 'spear', wood: 'wood', stone: 'stone', berry: 'berries', coconut: 'coconut', raw: 'raw meat', cooked: 'cooked meat' };
+const SLOTS = 8;             // more than eight kinds of things stay in your bag
+const RAW = ['raw', 'fish', 'potato'];   // what a campfire can cook
+const LABEL = { axe: 'axe', pickaxe: 'pickaxe', spear: 'spear', knife: 'knife', shovel: 'shovel', rod: 'fishing rod', torch: 'torch', bucket: 'bucket', wood: 'wood', stone: 'stone', berry: 'berries', coconut: 'coconut', raw: 'raw meat', cooked: 'cooked food', fish: 'raw fish', potato: 'wild potatoes' };
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let touch = matchMedia('(pointer:coarse)').matches;
@@ -712,6 +731,11 @@ const held = {
   axe: mesh(build([[tube(0.022, 0.026, 0.62), '#80583a', [0, 0.12, 0]], [box(0.05, 0.15, 0.24), '#aab3b7', [0, 0.36, -0.08]], [box(0.02, 0.18, 0.06), '#dfe6e8', [0, 0.36, -0.21]], [box(0.12, 0.11, 0.13), '#e5ab7e', [0, -0.08, 0]], [box(0.11, 0.11, 0.4), '#d99a6c', [0, -0.12, 0.24], [-0.2, 0, 0]]]), false),
   spear: mesh(build([[tube(0.02, 0.024, 1.5), '#80583a', [0, 0.04, -0.35], [Math.PI / 2 - 0.08, 0, 0]], [cone(0.05, 0.24, 4), '#dfe6e8', [0, 0.11, -1.2], [-Math.PI / 2 - 0.08, 0, 0]], [box(0.12, 0.11, 0.13), '#e5ab7e', [0, 0, 0]], [box(0.11, 0.11, 0.4), '#d99a6c', [0, -0.03, 0.26], [-0.1, 0, 0]]]), false),
 };
+// A new tool floats in front of you while you hammer it together.
+const TOOL_GEO = {
+  axe: build([[tube(0.022, 0.026, 0.62), '#80583a', [0, 0, 0]], [box(0.05, 0.15, 0.24), '#aab3b7', [0, 0.24, -0.08]], [box(0.02, 0.18, 0.06), '#dfe6e8', [0, 0.24, -0.21]]]),
+  spear: build([[tube(0.02, 0.024, 0.9), '#80583a', [0, -0.05, 0]], [cone(0.05, 0.24, 4), '#dfe6e8', [0, 0.5, 0]]]),
+};
 // Anything else you carry is held in a closed fist.
 {
   const fist = [[box(0.13, 0.12, 0.13), '#e5ab7e', [0, -0.03, 0]], [box(0.11, 0.11, 0.4), '#d99a6c', [0, -0.07, 0.24], [-0.2, 0, 0]]];
@@ -722,8 +746,30 @@ const held = {
     berry: [[-0.07, 0.1, 0], [0.06, 0.1, -0.03], [0, 0.18, -0.02], [0, 0.09, -0.09]].map((p, i) => [lump(0.065, 1, 0, i), i % 2 ? '#e8385c' : '#ff6b86', p]),
     coconut: [[lump(0.14, 1, 0.08, 1), '#6b4226', [0, 0.13, -0.03]]], raw: meat('#f08a8a', '#ffc9c4'), cooked: meat('#b5622a', '#eba766'),
   };
+  items.fish = [[lump(0.1, 1, 0.05, 2), '#8fc6da', [0, 0.16, -0.05], [0, 0.3, 0], [0.6, 0.9, 1.9]], [cone(0.09, 0.13, 4), '#6faac0', [0.05, 0.16, 0.16], [-Math.PI / 2, 0, 0], [0.5, 1, 1]]];
+  items.potato = [[lump(0.12, 1, 0.2, 9), '#c99a5b', [0, 0.12, -0.03], [0, 0, 0.4], [1, 1.3, 0.9]]];
+  const steel = '#aab3b7', edge = '#dfe6e8', wood = '#80583a';
+  Object.assign(items, {
+    pickaxe: [[tube(0.022, 0.026, 0.62), wood, [0, 0.12, 0]], [box(0.06, 0.09, 0.14), steel, [0, 0.4, 0]], [cone(0.05, 0.28, 4), edge, [0, 0.37, -0.19], [-Math.PI / 2 - 0.25, 0, 0]], [cone(0.05, 0.26, 4), steel, [0, 0.37, 0.18], [Math.PI / 2 + 0.25, 0, 0]]],
+    knife: [[tube(0.025, 0.03, 0.18), wood, [0, 0.05, -0.02], [-0.5, 0, 0]], [box(0.02, 0.3, 0.07), edge, [0, 0.24, -0.13], [-0.5, 0, 0]], [cone(0.045, 0.12, 4), edge, [0, 0.42, -0.23], [-0.5, 0, 0], [0.3, 1, 1]]],
+    shovel: [[tube(0.022, 0.024, 0.85), wood, [0, 0.1, -0.2], [-1, 0, 0]], [box(0.18, 0.26, 0.03), steel, [0, 0.4, -0.66], [-1, 0, 0]], [cone(0.12, 0.14, 4), edge, [0, 0.5, -0.82], [-1, 0, 0], [1, 1, 0.2]]],
+    rod: [[tube(0.016, 0.024, 0.8), wood, [0, 0.22, -0.28], [-0.9, 0, 0]], [tube(0.007, 0.015, 0.8), '#b9763f', [0, 0.72, -0.9], [-0.9, 0, 0]], [tube(0.05, 0.05, 0.05, 8), steel, [0.04, 0.05, -0.08], [0, 0, Math.PI / 2]]],
+    torch: [[tube(0.026, 0.022, 0.5), wood, [0, 0.14, -0.05], [-0.15, 0, 0]], [tube(0.05, 0.04, 0.12), '#4a3423', [0, 0.4, -0.09], [-0.15, 0, 0]]],
+    bucket: [[tube(0.15, 0.11, 0.24, 9), '#b9763f', [0, -0.1, -0.1]], [tube(0.155, 0.15, 0.03, 9), steel, [0, 0.0, -0.1]], [tube(0.13, 0.13, 0.01, 9), '#2d5966', [0, 0.021, -0.1]], [box(0.02, 0.13, 0.02), steel, [-0.14, 0.07, -0.1], [0, 0, -0.5]], [box(0.02, 0.13, 0.02), steel, [0.14, 0.07, -0.1], [0, 0, 0.5]], [box(0.2, 0.02, 0.02), steel, [0, 0.13, -0.1]]],
+  });
   for (const k in items) held[k] = mesh(build([...items[k], ...fist]), false);
+  for (const t of TOOLS) if (items[t.id]) TOOL_GEO[t.id] = build(items[t.id]);
 }
+const torchFlame = mesh(build([[cone(0.09, 0.26, 6), '#ff7a2f', [0, 0.13, 0]], [cone(0.055, 0.17, 5), '#ffe27a', [0, 0.1, 0.045]]]), false, flameMat);
+torchFlame.position.set(0, 0.45, -0.1); held.torch.add(torchFlame);
+const torchLight = new THREE.PointLight('#ff9a4c', 0, 17, 1.3); torchLight.position.set(0.3, 0.1, -0.6); camera.add(torchLight);
+// Fishing float and line, and the holes a shovel leaves.
+const bobber = mesh(build([[lump(0.1, 1, 0, 1), '#ff5a4a', [0, 0.05, 0]], [lump(0.085, 1, 0, 1), '#ffffff', [0, 0, 0]]]), false); bobber.visible = false;
+const fishLine = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)), new THREE.LineBasicMaterial({ color: '#f2fbff' }));
+fishLine.frustumCulled = false; fishLine.visible = false;
+const holeMesh = new THREE.InstancedMesh(build([[lump(0.42, 1, 0.3, 4), '#6e4a2c', [0, 0, 0], [0, 0, 0], [1, 0.22, 1]], [lump(0.24, 1, 0.4, 7), '#8a6038', [0.38, 0.05, 0.1], [0, 0, 0], [1, 0.6, 1.2]]]), solid, 40);
+holeMesh.count = 0; holeMesh.frustumCulled = false; holeMesh.receiveShadow = true;
+scene.add(bobber, fishLine, holeMesh);
 // Build mode: hammer in the right hand, plan book in the left.
 held.hammer = mesh(build([[tube(0.022, 0.027, 0.5), '#80583a', [0, 0.14, 0]], [box(0.11, 0.11, 0.26), '#8d989e', [0, 0.38, -0.03]], [box(0.13, 0.13, 0.05), '#c5ced2', [0, 0.38, -0.17]], [box(0.12, 0.11, 0.13), '#e5ab7e', [0, -0.05, 0]], [box(0.11, 0.11, 0.4), '#d99a6c', [0, -0.09, 0.24], [-0.2, 0, 0]]]), false);
 const book = new THREE.Group(); camera.add(book);
@@ -752,11 +798,6 @@ function drawPlan(p) {
   pageTex.needsUpdate = true;
   model.visible = p.id !== 'remove'; if (model.visible) { model.geometry = WHOLE[p.id]; model.scale.setScalar(p.id === 'fire' ? 0.11 : 0.062); }
 }
-// A new tool floats in front of you while you hammer it together.
-const TOOL_GEO = {
-  axe: build([[tube(0.022, 0.026, 0.62), '#80583a', [0, 0, 0]], [box(0.05, 0.15, 0.24), '#aab3b7', [0, 0.24, -0.08]], [box(0.02, 0.18, 0.06), '#dfe6e8', [0, 0.24, -0.21]]]),
-  spear: build([[tube(0.02, 0.024, 0.9), '#80583a', [0, -0.05, 0]], [cone(0.05, 0.24, 4), '#dfe6e8', [0, 0.5, 0]]]),
-};
 const newTool = mesh(TOOL_GEO.axe, false); newTool.visible = false; camera.add(newTool);
 
 // See-through preview of the piece you are about to build.
@@ -830,10 +871,11 @@ const me = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, vy: 0, grounded: true };
 let g;                       // everything about the current run that gets saved
 let mode = 'title';          // title, play, craft, pause, dead, won
 let target = null, cooldown = 0, swing = 0, sleeping = false, bob = 0, hurtFlash = 0, cold = false, lastHit = '', saveIn = 5, spawnIn = 0;
-let building = false, pick = 0, flip = 0, spot = null, making = null;
+let building = false, pick = 0, flip = 0, spot = null, making = null, line = null;
+const holes = [];
 const newRun = () => ({
-  time: DAY * 0.05, health: 100, hunger: 85, thirst: 80, axe: false, spear: false, night: -1, killed: 0,
-  bag: { wood: 0, stone: 0, berry: 0, coconut: 0, raw: 0, cooked: 0 },
+  time: DAY * 0.05, health: 100, hunger: 85, thirst: 80, ...Object.fromEntries(TOOLS.map(t => [t.id, false])), torchLeft: 0, water: 0, night: -1, killed: 0,
+  bag: { wood: 0, stone: 0, berry: 0, coconut: 0, raw: 0, cooked: 0, fish: 0, potato: 0 },
   slots: Array(SLOTS).fill(null), sel: 0,
 });
 const phase = () => (g.time % DAY) / DAY;
@@ -860,11 +902,11 @@ function save() { if (inGame()) store.set(SAVE, JSON.stringify(pack())); }
 
 function load(s) {
   removeAll(wolves); removeAll(rabbits); removeAll(fires); removeAll(shelters); removeAll(pieces);
-  spots.clear(); rising.length = 0; making = null; building = false; spot = null; trimGrass();
+  spots.clear(); rising.length = 0; making = null; building = false; spot = null; line = null; holes.length = 0; holeMesh.count = 0; trimGrass();
   g = newRun(); target = null; sleeping = false; cold = false; hurtFlash = 0; cooldown = 0; me.vy = 0; boat.visible = false;
   for (const t of things) Object.assign(t, { gone: false, hp: KIND[t.kind].hp, back: 0, shake: 0, fall: 0 });
   if (s) {
-    for (const k of ['time', 'health', 'hunger', 'thirst', 'axe', 'spear', 'night', 'killed']) if (k in s) g[k] = s[k];
+    for (const k of ['time', 'health', 'hunger', 'thirst', 'night', 'killed', 'torchLeft', 'water', ...TOOLS.map(t => t.id)]) if (k in s) g[k] = s[k];
     Object.assign(g.bag, s.bag);
     if (Array.isArray(s.slots)) { g.slots = g.slots.map((_, i) => s.slots[i] in LABEL ? s.slots[i] : null); g.sel = clamp(s.sel | 0, 0, SLOTS - 1); }
     [me.x, me.z, me.yaw, me.pitch] = s.me;
@@ -901,13 +943,13 @@ function craft(r) {
   if (sleeping || making || g[r.id]) return;
   if (!canPay(r.cost)) { toast(`Needs ${lacking(r.cost)}`); sound.no(); return; }
   if (building) setBuild(false);
-  g[r.id] = true; pay(r.cost); sortSlots(); reachFor(r.id); making = { r, t: 0, hits: 0 };
+  g[r.id] = true; pay(r.cost); if (r.id === 'torch') g.torchLeft = TORCH_TIME; sortSlots(); reachFor(r.id); making = { r, t: 0, hits: 0 };
 }
 
 // ---- build mode
 function setBuild(on) {
   if (sleeping || building === on) return;
-  building = on; target = null; if (on) { choose(pick); }
+  building = on; target = null; line = null; if (on) { choose(pick); }
   sound.page();
 }
 function choose(n) { pick = (n + PLANS.length) % PLANS.length; drawPlan(PLANS[pick]); sound.page(); }
@@ -989,7 +1031,8 @@ function takeDown(o) {
   }
 }
 // The eight slots fill in the order you find things, and free up when something runs out.
-const owns = id => id === 'axe' || id === 'spear' ? g[id] : g.bag[id] > 0;
+const isTool = id => TOOLS.some(t => t.id === id);
+const owns = id => isTool(id) ? g[id] === true : g.bag[id] > 0;
 const inHand = () => g.slots[g.sel];
 function sortSlots() {
   g.slots.forEach((id, i) => { if (id && !owns(id)) g.slots[i] = null; });
@@ -999,9 +1042,16 @@ function select(i) {
   i = (i + SLOTS) % SLOTS; if (i === g.sel || sleeping) return;
   g.sel = i; if (inHand()) toast(LABEL[inHand()]); sound.page();
 }
-function reachFor(...ids) { const id = ids.find(owns); if (id && g.slots.includes(id)) g.sel = g.slots.indexOf(id); }
+function reachFor(...ids) { const id = ids.find(owns); if (id) hold(id); }
+// Puts something in your hand. If it was in the bag, it swaps places with what you held.
+function hold(id) { const i = g.slots.indexOf(id); if (i >= 0) g.sel = i; else g.slots[g.sel] = id; }
 const nextFood = () => FOODS.find(f => f.id === inHand() && g.bag[f.id] > 0) || FOODS.find(f => g.bag[f.id] > 0);
+function sip() {
+  if (g.thirst > 97) { toast('Not thirsty'); return; }
+  g.water--; g.thirst = Math.min(100, g.thirst + 25); toast(`Drank from the bucket, ${g.water} left`); sound.drink();
+}
 function eat() {
+  if (!sleeping && inHand() === 'bucket' && g.water) return sip();
   const f = nextFood();
   if (sleeping) return;
   if (!f) { toast('Nothing to eat'); sound.no(); return; }
@@ -1028,16 +1078,57 @@ function findTarget() {
   if (!best && inPond(me.x, me.z, 2) && ((POND.x - me.x) * fx + (POND.z - me.z) * fz > 0 || inPond(me.x, me.z))) best = { kind: 'water' };
   return best;
 }
-const needsAxe = t => !g.axe && (isTree(t) || t.kind === 'rock');
+const toolFor = t => isTree(t) ? 'axe' : t.kind === 'rock' ? 'pickaxe' : null;
+const lacksTool = t => { const id = toolFor(t); return id && !g[id] ? id : null; };
+// What the tool in your hand can do here when nothing else is in reach.
+function toolTarget(t) {
+  const fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), item = inHand();
+  if (item !== 'rod') line = null;
+  else if (line) return { kind: 'fishing' };
+  else if (!t || t.kind === 'water') for (const d of [8, 6.5, 5, 3.5]) {
+    const x = me.x + fx * d, z = me.z + fz * d, pond = inPond(x, z, -1.5);
+    if ((pond || groundAt(x, z) < -0.4) && !spots.has(`f${cell(x)},${cell(z)}`)) return { kind: 'fishing', x, z, y: pond ? POND.y : 0 };
+  }
+  if (t) return t;
+  if (item === 'bucket' && g.water) return { kind: 'sip' };
+  if (item === 'shovel') {
+    const x = me.x + fx * 1.5, z = me.z + fz * 1.5;
+    if (groundAt(x, z) > 0.6 && !inPond(x, z, 0.5) && !spots.has(`f${cell(x)},${cell(z)}`) && !holes.some(h => Math.hypot(h.x - x, h.z - z) < 1.3)) return { kind: 'dig', x, z };
+  }
+  return null;
+}
+function fish(t) {
+  input.act = false;
+  if (!line) { line = { x: t.x, y: t.y, z: t.z, fromX: me.x, fromZ: me.z, wait: 2 + Math.random() * 4, bite: 0 }; cooldown = 0.5; sound.swing(); return; }
+  if (line.bite > 0) { gain('fish', 1); sound.pick(); burst(line.x, line.y + 0.2, line.z, '#d5f3fb', 10); } else { toast('Too early'); sound.no(); }
+  line = null;
+}
+function stepLine(dt) {
+  if (Math.hypot(me.x - line.fromX, me.z - line.fromZ) > 1.5) { line = null; return; }
+  if (line.bite > 0) { line.bite -= dt; if (line.bite <= 0) { toast('It got away'); line.wait = 2 + Math.random() * 4; } return; }
+  line.wait -= dt;
+  if (line.wait <= 0) { line.bite = 1.4; sound.drink(); burst(line.x, line.y + 0.1, line.z, '#d5f3fb', 8); }
+}
+function dig(t) {
+  cooldown = 0.9; burst(t.x, groundAt(t.x, t.z) + 0.2, t.z, '#7a5230', 12); thud(500, 0.2, 0.8);
+  holes.push({ x: t.x, z: t.z }); if (holes.length > 40) holes.shift();
+  holes.forEach((h, i) => holeMesh.setMatrixAt(i, M.makeTranslation(h.x, groundAt(h.x, h.z) + 0.02, h.z)));
+  holeMesh.count = holes.length; holeMesh.instanceMatrix.needsUpdate = true;
+  const luck = Math.random();
+  if (luck < 0.45) gain('potato', 1); else if (luck < 0.8) gain('stone', 1); else toast('Nothing here');
+}
 function verb(t) {
   if (!t) return '';
   if (t.kind === 'wolf') return 'Hit wolf';
   if (t.kind === 'rabbit') return 'Catch rabbit';
   if (t.kind === 'water') return 'Drink';
   if (t.kind === 'door') return t.open ? 'Close door' : 'Open door';
-  if (t.kind === 'fire') return g.bag.raw ? 'Cook meat' : t.fuel > 0 ? `Add wood (${Math.ceil(t.fuel)}s left)` : 'Relight with 1 wood';
+  if (t.kind === 'fire') return RAW.some(k => g.bag[k]) && t.fuel > 0 ? 'Cook food' : t.fuel > 0 ? `Add wood (${Math.ceil(t.fuel)}s left)` : 'Relight with 1 wood';
   if (t.kind === 'shelter') return !isNight() ? 'Shelter: sleep here at night' : nearFire(t.x, t.z, 9) ? 'Sleep until sunrise' : 'Needs a burning fire nearby';
-  if (needsAxe(t)) return 'You need an axe';
+  if (t.kind === 'fishing') return !line ? 'Cast the line' : line.bite > 0 ? 'Pull now!' : 'Waiting for a bite';
+  if (t.kind === 'dig') return 'Dig here';
+  if (t.kind === 'sip') return `Drink from bucket (${g.water} left)`;
+  if (lacksTool(t)) return lacksTool(t) === 'axe' ? 'You need an axe' : 'You need a pickaxe';
   return KIND[t.kind].verb;
 }
 function act() {
@@ -1047,12 +1138,15 @@ function act() {
   const t = target;
   if (!t && FOODS.some(f => f.id === inHand())) { input.act = false; return eat(); }
   cooldown = 0.45; swing = 1;
-  if (t && (isTree(t) || t.kind === 'rock')) reachFor('axe'); else if (t?.kind === 'wolf' || t?.kind === 'rabbit') reachFor('spear', 'axe');
+  if (t && toolFor(t)) reachFor(toolFor(t)); else if (t?.kind === 'wolf') reachFor('spear', 'axe', 'pickaxe', 'knife'); else if (t?.kind === 'rabbit') reachFor('spear', 'knife');
+  if (t?.kind === 'fishing') return fish(t);
+  if (t?.kind === 'dig') return dig(t);
+  if (t?.kind === 'sip') { input.act = false; return sip(); }
   if (!t) { sound.swing(); return; }
   const tx = t.x, tz = t.z, ty = t.kind === 'water' ? 0 : groundAt(tx, tz);
   // Chips fly from the side of the object that faces the player.
   const near = t.r ? t.r / (Math.hypot(me.x - tx, me.z - tz) || 1) : 0, hx = tx + (me.x - tx) * near, hz = tz + (me.z - tz) * near;
-  if (needsAxe(t)) { toast('Craft an axe first: 3 branches and 3 stones'); sound.no(); }
+  if (lacksTool(t)) { toast(`Craft ${lacksTool(t) === 'axe' ? 'an axe' : 'a pickaxe'} first: 3 wood and 3 stone`); sound.no(); }
   else if (isLoose(t)) {
     t.gone = true; t.back = g.time + DAY; place(t);
     gain(t.kind === 'branch' ? 'wood' : 'stone', 1); sound.pick();
@@ -1066,14 +1160,15 @@ function act() {
   } else if (t.kind === 'bush') {
     t.gone = true; t.back = g.time + 140; t.shake = 0.3; gain('berry', 3); sound.pick();
   } else if (t.kind === 'water') {
+    if (g.bucket && g.water < BUCKET_SIZE) { g.water = BUCKET_SIZE; toast('Bucket filled'); }
     if (g.thirst > 98) toast('Not thirsty'); else { g.thirst = Math.min(100, g.thirst + 22); sound.drink(); }
   } else if (t.kind === 'rabbit') {
-    gain('raw', 1); sound.pick(); burst(tx, ty + 0.4, tz, '#e8d3bd'); scene.remove(t.g); rabbits.splice(rabbits.indexOf(t), 1);
+    gain('raw', g.knife ? 2 : 1); sound.pick(); burst(tx, ty + 0.4, tz, '#e8d3bd'); scene.remove(t.g); rabbits.splice(rabbits.indexOf(t), 1);
   } else if (t.kind === 'wolf') {
-    t.hp -= g.spear ? 3 : g.axe ? 2 : 1; t.push = 0.25; sound.chop(); burst(tx, ty + 0.9, tz, '#c0453a');
-    if (t.hp <= 0) { t.dead = 0.01; g.killed++; gain('raw', 2); }
+    t.hp -= g.spear ? 3 : g.axe || g.pickaxe || g.knife ? 2 : 1; t.push = 0.25; sound.chop(); burst(tx, ty + 0.9, tz, '#c0453a');
+    if (t.hp <= 0) { t.dead = 0.01; g.killed++; gain('raw', g.knife ? 4 : 2); }
   } else if (t.kind === 'fire') {
-    if (g.bag.raw && t.fuel > 0) { const n = g.bag.raw; g.bag.raw = 0; gain('cooked', n); sound.eat(); }
+    if (RAW.some(k => g.bag[k]) && t.fuel > 0) { let n = 0; for (const k of RAW) { n += g.bag[k]; g.bag[k] = 0; } gain('cooked', n); sound.eat(); }
     else if (g.bag.wood) { g.bag.wood--; t.fuel = Math.min(160, Math.max(0, t.fuel) + 20); toast('Fire fed'); sound.pick(); }
     else { toast('Needs wood'); sound.no(); }
   } else if (t.kind === 'door') {
@@ -1173,7 +1268,8 @@ function step(dt) {
 
   // body
   const night = isNight();
-  cold = night && !nearFire(me.x, me.z, 8) && !shelters.some(s => Math.hypot(s.x - me.x, s.z - me.z) < 3) && !roofAt(me.x, me.z);
+  cold = night && !nearFire(me.x, me.z, 8) && !shelters.some(s => Math.hypot(s.x - me.x, s.z - me.z) < 3) && !roofAt(me.x, me.z) && inHand() !== 'torch';
+  if (inHand() === 'torch' && !sleeping && !building) { g.torchLeft -= dt; if (g.torchLeft <= 0) { g.torch = false; toast('The torch burned out'); } }
   g.hunger = Math.max(0, g.hunger - dt * (running ? 0.62 : 0.38));
   g.thirst = Math.max(0, g.thirst - dt * (running ? 0.75 : 0.5));
   const drain = (why, rate) => { g.health -= rate * dt; if (g.health <= 0) lastHit = why; };
@@ -1209,7 +1305,8 @@ function step(dt) {
   for (const r of rabbits) stepRabbit(r, dt);
 
   sortSlots();
-  if (building) { target = null; spot = findSpot(); } else { target = findTarget(); spot = null; }
+  if (building) { target = null; spot = findSpot(); } else { target = toolTarget(findTarget()); spot = null; }
+  if (building) line = null; else if (line) stepLine(dt);
   if (input.act || input.tap > 0) { if (cooldown <= 0) input.tap = 0; act(); }
   input.tap = Math.max(0, input.tap - dt);
   saveIn -= dt; if (saveIn < 0) { saveIn = 5; save(); }
@@ -1236,13 +1333,15 @@ function hint() {
   if (building) return touch ? 'Pick a plan, aim, then press Build. Turn rotates it' : 'Pick a plan with 1 to 7 or the wheel, aim, then press E. R turns it, B closes the book';
   if (cold) return 'You are freezing. Get next to a burning campfire';
   if (g.thirst < 30) return 'Thirsty: drink from the pond in the middle of the island';
-  if (g.hunger < 30) return nextFood() ? `Hungry: ${touch ? 'tap Eat' : 'press F to eat'}` : 'Hungry: pick red berries, hunt rabbits or chop palms for coconuts';
+  if (g.hunger < 30) return nextFood() ? `Hungry: ${touch ? 'tap Eat' : 'press F to eat'}` : 'Hungry: pick red berries, hunt, fish, dig for potatoes, or chop palms for coconuts';
   if (n && fires.length && fire && shelters.length) return `Face the shelter and ${hit} to sleep`;
   if (n) return fire ? 'Stay by the fire. Wolves will not come close to it' : `Build a campfire now: ${plans}`;
   if (!g.axe) return b.wood < 3 ? `Look for branches on the ground and ${hit} to pick them up` : b.stone < 3 ? `Now pick up small stones from the ground: face one and ${hit}` : `You can make an axe: ${touch ? 'tap Craft' : 'press C to open crafting'}`;
+  if (line) return `Wait for the splash, then ${hit} fast`;
+  if (!g.pickaxe && phase() < 0.45) return canPay(TOOLS[1].cost) ? `Make a pickaxe for the big rocks: ${touch ? 'tap Craft' : 'press C'}` : 'Gather 3 wood and 3 stone for a pickaxe. Small stones lie on the ground';
   if (phase() > 0.45 && !fire) return canPay(planOf('fire').cost) ? `Night is close. Build a campfire: ${plans}` : 'Night is close. Gather 5 wood and 3 stone for a campfire';
-  if (b.raw) return 'Cook raw meat at a campfire before you eat it';
   if (!g.spear) return `Craft a spear next: ${touch ? 'tap Craft' : 'press C'}. It needs 4 wood and 2 stone`;
+  if (b.raw || b.fish) return 'Cook raw meat and fish at a campfire before you eat them';
   if (!shelters.length) return `Build a shelter so you can sleep through the night: ${plans}`;
   if (!pieces.length) return `Build a log house with walls, a door and a roof: ${plans}`;
   return '';
@@ -1256,14 +1355,15 @@ function drawHud() {
   show('left', NIGHTS - day(), v => { $('nightsLeft').textContent = v === 1 ? 'last night' : `${v} nights left`; });
   for (const k of ['wood', 'stone']) show('bag' + k, g.bag[k], v => { $('b-' + k).querySelector('b').textContent = v; $('b-' + k).classList.toggle('none', !v); });
   g.slots.forEach((id, i) => {
-    const n = id in g.bag ? g.bag[id] : '';
+    const n = id in g.bag ? g.bag[id] : id === 'bucket' ? g.water : id === 'torch' ? `${Math.ceil(g.torchLeft / 10) * 10}s` : '';
     show('slot' + i, `${id}|${n}`, () => { const el = $('slot' + i); el.innerHTML = `<kbd>${i + 1}</kbd>${id ? icon(id) + `<b>${n}</b>` : ''}`; el.setAttribute('aria-label', `Slot ${i + 1}: ${id ? `${LABEL[id]} ${n}` : 'empty'}`); });
     show('on' + i, i === g.sel, v => { $('slot' + i).classList.toggle('on', v); });
   });
-  show('craft', TOOLS.some(r => !g[r.id] && canPay(r.cost)), v => { $('craft').className = v ? 'ready' : ''; });
+  show('bag', !building && g.slots.includes('wood') === g.bag.wood > 0 && g.slots.includes('stone') === g.bag.stone > 0, v => { $('bag').hidden = v; });
+  show('craft', TOOLS.slice(0, 3).some(r => !g[r.id] && canPay(r.cost)), v => { $('craft').className = v ? 'ready' : ''; });
   PLANS.forEach((r, i) => show('p' + r.id, i === pick ? 'on' : canPay(r.cost) ? '' : 'wait', v => { $('p-' + r.id).className = v; }));
   show('building', building, v => {
-    document.body.classList.toggle('building', v); $('plans').hidden = $('bag').hidden = !v; $('slots').hidden = $('do').hidden = v;
+    document.body.classList.toggle('building', v); $('plans').hidden = !v; $('slots').hidden = $('do').hidden = v;
     $('act').textContent = v ? 'Build' : 'Act'; $('jump').textContent = v ? 'Turn' : 'Jump';
   });
   show('food', !!nextFood(), v => { $('eat').classList.toggle('wait', !v); });
@@ -1326,12 +1426,12 @@ const ENTRIES = [...TOOLS, ...PLANS.filter(p => p.id !== 'remove')];
 function openCraft() {
   if (mode !== 'play' || sleeping || making) return;
   if (building) setBuild(false);
-  mode = 'craft'; release(); document.exitPointerLock?.(); sound.page();     // the island waits while you choose
+  mode = 'craft'; release(); letGo = locked; document.exitPointerLock?.(); sound.page();     // the island waits while you choose
   $('craftkeys').textContent = touch ? 'Tap what you want to make.' : 'Arrow keys or W A S D to choose, E to make it, C to close.';
   $('have').innerHTML = ['wood', 'stone'].map(k => `<span>${icon(k)}${g.bag[k]}</span>`).join('');
   const row = r => {
     const own = g[r.id] === true, can = canPay(r.cost), cost = Object.entries(r.cost).map(([k, n]) => `${n} ${LABEL[k]}`).join(', ');
-    return `<button id="m-${r.id}" class="${own ? 'own' : can ? 'can' : ''}">${icon(r.id)}<b>${r.name}</b><span>${r.info}</span><small>${own ? 'You have this' : can ? cost : `${cost}. Needs ${lacking(r.cost)}`}</small></button>`;
+    return `<button id="m-${r.id}" class="${own ? 'own' : can ? 'can' : ''}">${icon(r.id)}<b>${r.name}</b><span>${r.info}</span><small>${own ? 'You have this. Choose it to hold it' : can ? cost : `${cost}. Needs ${lacking(r.cost)}`}</small></button>`;
   };
   $('l-tools').innerHTML = TOOLS.map(row).join(''); $('l-build').innerHTML = ENTRIES.slice(TOOLS.length).map(row).join('');
   for (const r of ENTRIES) $('m-' + r.id).onclick = () => make(r);
@@ -1343,18 +1443,24 @@ function closeCraft() {
   $('craftbox').hidden = true; document.activeElement?.blur(); mode = 'play'; release(); lock();
 }
 function make(r) {
-  if (g[r.id] === true || !canPay(r.cost)) { sound.no(); return; }
+  if (g[r.id] === true) { closeCraft(); hold(r.id); sound.page(); return; }
+  if (!canPay(r.cost)) { sound.no(); return; }
   closeCraft();
   if (TOOLS.includes(r)) craft(r); else { setBuild(true); choose(PLANS.indexOf(r)); }
 }
 $('shut').onclick = closeCraft;
 function craftKey(e) {
-  const cols = getComputedStyle($('l-tools')).gridTemplateColumns.split(' ').length;
-  const by = { ArrowUp: -cols, KeyW: -cols, ArrowDown: cols, KeyS: cols, ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code];
-  const at = ENTRIES.findIndex(r => $('m-' + r.id) === document.activeElement);
-  if (by) { e.preventDefault(); $('m-' + ENTRIES[clamp(at < 0 ? 0 : at + by, 0, ENTRIES.length - 1)].id).focus(); }
+  const all = ENTRIES.map(r => $('m-' + r.id)), at = Math.max(0, all.indexOf(document.activeElement));
+  const side = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code], down = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[e.code];
+  if (side) { e.preventDefault(); all[clamp(at + side, 0, all.length - 1)].focus(); }
+  else if (down) {           // the nearest entry in the next row, across both lists
+    e.preventDefault(); const c = all[at].getBoundingClientRect();
+    const far = b => { const q = b.getBoundingClientRect(); return Math.abs(q.top - c.top) * 4 + Math.abs(q.left - c.left); };
+    const next = all.filter(b => (b.getBoundingClientRect().top - c.top) * down > 5).sort((p, q) => far(p) - far(q))[0];
+    if (next) next.focus();
+  }
   else if (e.repeat) return;
-  else if (e.code === 'KeyE') { if (at >= 0) make(ENTRIES[at]); }
+  else if (e.code === 'KeyE') { make(ENTRIES[at]); }
   else if (e.code === 'KeyC' || e.code === 'Escape') { e.preventDefault(); closeCraft(); }
 }
 PLANS.forEach((r, i) => press('p-' + r.id, () => choose(i)));
@@ -1363,7 +1469,7 @@ $('eat').onclick = e => { e.currentTarget.blur(); if (mode === 'play') eat(); };
 
 // ---------------------------------------------------------------- input
 const keys = new Set(), view = $('view');
-let stick = null, look = null, locked = false;
+let stick = null, look = null, locked = false, letGo = false;
 function lock() {
   if (touch || !view.requestPointerLock) return;
   // Where the browser refuses to capture the mouse, dragging still turns the camera.
@@ -1371,7 +1477,8 @@ function lock() {
 }
 document.addEventListener('pointerlockchange', () => {
   const was = locked; locked = document.pointerLockElement === view;
-  if (was && !locked) pause();
+  if (was && !locked && !letGo) pause();   // the player pressed Esc, not us opening a menu
+  letGo = false;
 });
 function turn(dx, dy, rate) { if (sleeping) return; me.yaw -= dx * rate; me.pitch = clamp(me.pitch - dy * rate, -1.45, 1.45); }
 document.addEventListener('mousemove', e => { if (locked && mode === 'play') turn(e.movementX, e.movementY, 0.0023); });
@@ -1478,12 +1585,21 @@ function draw(dt) {
     }
     const item = building || making || rising.length ? 'hammer' : inHand() || 'fist';
     for (const k in held) held[k].visible = k === item;
-    const chop = item === 'axe' || item === 'hammer';
+    const chop = item === 'axe' || item === 'pickaxe' || item === 'hammer';
     const s = Math.sin((1 - swing) * Math.PI) * (swing > 0 ? 1 : 0), narrow = camera.aspect < 1 ? 0.2 : 0.36;
     hand.position.set(narrow - s * 0.12, -0.27 + Math.sin(bob) * (calm ? 0 : 0.012), -0.62 - s * (chop ? 0.1 : 0.32));
     hand.rotation.set(chop ? -s * 1.1 : 0, chop ? 0.25 : 0.1, 0);
     paintSky(phase(), me);
-  } else { newTool.visible = book.visible = false;                   // the island seen from the sea, behind the menu
+    const flick = calm ? 0 : Math.sin(clock * 15) * 0.1;
+    torchLight.intensity = item === 'torch' && !sleeping ? (isNight() ? 11 : 2) * (1 + flick) : 0; torchFlame.scale.set(1 - flick, 1 + flick * 1.5, 1 - flick);
+    bobber.visible = fishLine.visible = !!line;
+    if (line) {
+      const dip = line.bite > 0 ? -0.12 + Math.sin(clock * 26) * 0.06 : calm ? 0 : Math.sin(clock * 2.4) * 0.03;
+      bobber.position.set(line.x, line.y + dip, line.z);
+      camera.updateMatrixWorld(); held.rod.localToWorld(V.set(0, 0.97, -1.21));
+      const a = fishLine.geometry.attributes.position; a.setXYZ(0, V.x, V.y, V.z); a.setXYZ(1, line.x, line.y + dip + 0.1, line.z); a.needsUpdate = true;
+    }
+  } else { torchLight.intensity = 0; bobber.visible = fishLine.visible = false; newTool.visible = book.visible = false;                   // the island seen from the sea, behind the menu
     const a = calm ? 1.1 : 1.1 + clock * 0.03, won = mode === 'won';
     if (won) {
       const z = START.z + 20; boat.position.set(START.x + 3, -0.1 + Math.sin(clock) * 0.08, z); boat.rotation.y = 0.9;
@@ -1549,7 +1665,7 @@ hot?.snapshot?.(() => ({ run: inGame() ? pack() : null }));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 
 // For automated checks and for tinkering in the browser console.
-window.game = { me, input, things, wolves, rabbits, fires, shelters, step, draw, craft, eat, act, load, play, pause, renderer, openCraft, select, banks, TOOLS, PLANS, pieces, rising, setBuild, choose, pack, clearLine, get spot() { return spot; }, get building() { return building; }, get g() { return g; }, get mode() { return mode; }, get target() { return target; }, get sleeping() { return sleeping; }, START, POND, DAY };
+window.game = { me, input, things, wolves, rabbits, fires, shelters, step, draw, craft, eat, act, load, play, pause, renderer, openCraft, select, hold, banks, holes, get line() { return line; }, TOOLS, PLANS, pieces, rising, setBuild, choose, pack, clearLine, get spot() { return spot; }, get building() { return building; }, get g() { return g; }, get mode() { return mode; }, get target() { return target; }, get sleeping() { return sleeping; }, START, POND, DAY };
 </script>
 </body>
 </html>
